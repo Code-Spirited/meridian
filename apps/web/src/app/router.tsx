@@ -1,27 +1,81 @@
-import { createBrowserRouter, type RouteObject } from 'react-router';
+import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
+import { GuestOnly, RequireAuth } from '../features/auth/guards';
+import { AppLayout } from '../layouts/AppLayout';
+import { AuthLayout } from '../layouts/AuthLayout';
 import { PublicLayout } from '../layouts/PublicLayout';
-import { HomePage } from '../pages/HomePage';
+import { HomeDashboardPage } from '../pages/app/HomeDashboardPage';
+import { ForgotPasswordPage } from '../pages/auth/ForgotPasswordPage';
+import { LoginPage } from '../pages/auth/LoginPage';
+import { ResetPasswordPage } from '../pages/auth/ResetPasswordPage';
+import { SignupPage } from '../pages/auth/SignupPage';
+import { VerifyEmailPage } from '../pages/auth/VerifyEmailPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
+import { RootRoute } from '../pages/RootRoute';
 import { RouteErrorPage } from '../pages/RouteErrorPage';
+import { AccountSettingsPage } from '../pages/settings/AccountSettingsPage';
+import { ProfileSettingsPage } from '../pages/settings/ProfileSettingsPage';
+import { SettingsLayout } from '../pages/settings/SettingsLayout';
 
-/**
- * The route table: which URL shows which page (ARCHITECTURE.md §6).
- * Pages are added here phase by phase.
- */
-const publicPages: RouteObject[] = [{ index: true, element: <HomePage /> }];
-
+const publicPages: RouteObject[] = [{ index: true, element: <RootRoute /> }];
 if (import.meta.env.DEV) {
-  // "lazy" loads the page's code only when someone opens it (code splitting).
+  // "lazy": this page's code is downloaded only when someone opens it (code splitting).
   publicPages.push({
     path: 'design',
     lazy: async () => ({ Component: (await import('../pages/DesignSystemPage')).DesignSystemPage }),
   });
 }
 
+/**
+ * The route table (ARCHITECTURE.md §6): which address shows which page, inside which frame.
+ */
 export const router = createBrowserRouter([
   {
-    element: <PublicLayout />,
     errorElement: <RouteErrorPage />,
-    children: [...publicPages, { path: '*', element: <NotFoundPage /> }],
+    children: [
+      // Visitors' frame: top bar + footer
+      { element: <PublicLayout />, children: publicPages },
+
+      // Sign-in pages
+      {
+        element: <AuthLayout />,
+        children: [
+          {
+            element: <GuestOnly />,
+            children: [
+              { path: 'login', element: <LoginPage /> },
+              { path: 'signup', element: <SignupPage /> },
+              { path: 'forgot-password', element: <ForgotPasswordPage /> },
+            ],
+          },
+          // These work whether or not someone is signed in (they arrive from an email).
+          { path: 'reset-password', element: <ResetPasswordPage /> },
+          { path: 'verify-email', element: <VerifyEmailPage /> },
+        ],
+      },
+
+      // Signed-in frame: sidebar
+      {
+        element: <RequireAuth />,
+        children: [
+          {
+            element: <AppLayout />,
+            children: [
+              { path: 'home', element: <HomeDashboardPage /> },
+              {
+                path: 'settings',
+                element: <SettingsLayout />,
+                children: [
+                  { index: true, element: <Navigate to="profile" replace /> },
+                  { path: 'profile', element: <ProfileSettingsPage /> },
+                  { path: 'account', element: <AccountSettingsPage /> },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+
+      { element: <PublicLayout />, children: [{ path: '*', element: <NotFoundPage /> }] },
+    ],
   },
 ]);

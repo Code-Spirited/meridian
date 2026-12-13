@@ -1,10 +1,37 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useState, type ReactNode } from 'react';
-import { ThemeProvider } from '../features/theme/ThemeProvider';
+import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Toaster } from 'sonner';
+import { meQueryKey } from '../features/auth/auth.api';
+import { ThemeProvider, useTheme } from '../features/theme/ThemeProvider';
+import { onSessionExpired } from '../lib/api';
+
+/** When a login can no longer be refreshed, forget the user: protected pages then ask to sign in. */
+function SessionWatcher() {
+  const queryClient = useQueryClient();
+  useEffect(
+    () => onSessionExpired(() => queryClient.setQueryData(meQueryKey, null)),
+    [queryClient],
+  );
+  return null;
+}
+
+/** Small confirmation messages ("Profile saved"), styled to match the current theme. */
+function ThemedToaster() {
+  const { theme } = useTheme();
+  return (
+    <Toaster
+      theme={theme}
+      position="bottom-center"
+      offset={88}
+      toastOptions={{
+        className: '!rounded-2xl !border-line !bg-surface !text-ink !shadow-float !font-sans',
+      }}
+    />
+  );
+}
 
 /** Wraps the app with the shared services every page can use. */
 export function Providers({ children }: { children: ReactNode }) {
-  // TanStack Query's cache of server data. Created once per app.
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -16,7 +43,11 @@ export function Providers({ children }: { children: ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider>{children}</ThemeProvider>
+      <ThemeProvider>
+        <SessionWatcher />
+        {children}
+        <ThemedToaster />
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

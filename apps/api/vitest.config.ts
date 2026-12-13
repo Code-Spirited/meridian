@@ -4,5 +4,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
+    testTimeout: 20_000,
+    hookTimeout: 120_000,
   },
 });

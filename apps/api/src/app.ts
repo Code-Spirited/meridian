@@ -1,11 +1,16 @@
 import { randomUUID } from 'node:crypto';
+import cookieParser from 'cookie-parser';
 import express from 'express';
 import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
 import { API_PREFIX } from '@meridian/shared';
 import { logger } from './lib/logger.js';
+import { authenticate } from './middleware/auth.js';
 import { errorHandler, notFound } from './middleware/errors.js';
+import { requireSameOrigin } from './middleware/origin.js';
+import { authRouter } from './modules/auth/auth.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
+import { meRouter } from './modules/users/users.routes.js';
 
 /**
  * Builds the Express application: the chain of "middleware" every request passes through,
@@ -37,10 +42,19 @@ export function createApp() {
   // 3. Read JSON request bodies, with a size limit so nobody can send huge payloads.
   app.use(express.json({ limit: '100kb' }));
 
-  // 4. Routes. Each area of the product gets its own router (more arrive in later phases).
-  app.use(`${API_PREFIX}/health`, healthRouter);
+  // 4. Read cookies; block cross-site requests that change data (CSRF protection).
+  app.use(cookieParser());
+  app.use(requireSameOrigin);
 
-  // 5. Nothing matched → 404. Any error → one standard error shape.
+  // 5. Find out who is signed in (sets req.user when the login cookie is valid).
+  app.use(authenticate);
+
+  // 6. Routes. Each area of the product gets its own router.
+  app.use(`${API_PREFIX}/health`, healthRouter);
+  app.use(`${API_PREFIX}/auth`, authRouter);
+  app.use(`${API_PREFIX}/me`, meRouter);
+
+  // 7. Nothing matched → 404. Any error → one standard error shape.
   app.use(notFound);
   app.use(errorHandler);
 

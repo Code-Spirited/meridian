@@ -7,11 +7,12 @@ A calm, premium online learning platform, built with MongoDB, Express, React and
 
 ## Status
 
-| Phase                                                                            | State                             |
-| -------------------------------------------------------------------------------- | --------------------------------- |
-| 0. Foundations: project set-up, design system, light/dark mode, API health check | ✅ Done                           |
-| 1. Accounts                                                                      | Next                              |
-| 2–9                                                                              | Planned (see ARCHITECTURE.md §18) |
+| Phase                                                                                        | State                             |
+| -------------------------------------------------------------------------------------------- | --------------------------------- |
+| 0. Foundations: project set-up, design system, light/dark mode, API health check             | ✅ Done                           |
+| 1. Accounts: sign-up/in, sessions and devices, email links, password reset, profile, sidebar | ✅ Done                           |
+| 2. Catalog                                                                                   | Next                              |
+| 3–9                                                                                          | Planned (see ARCHITECTURE.md §18) |
 
 ## Requirements
 
@@ -53,6 +54,11 @@ apps/api         Backend: Express API connected to MongoDB
 packages/shared  Validation rules and types used by both
 docs/            Architecture and learning guides
 ```
+
+## Useful commands for development
+
+- Make an existing account an admin: `npm run set-role -w @meridian/api -- you@example.com admin`
+- Emails (confirmation, password reset) are printed in the API log until `SMTP_URL` is set in `.env`.
 
 ## Development-only pages
 

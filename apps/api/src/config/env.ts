@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
@@ -17,6 +18,10 @@ if (process.env.NODE_ENV !== 'test' && existsSync(rootEnvFile)) {
   process.loadEnvFile(rootEnvFile);
 }
 
+/** Treats an empty setting (`KEY=` in .env) as "not set". */
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   /**
@@ -27,6 +32,14 @@ const envSchema = z.object({
   MONGODB_URI: z.string().startsWith('mongodb').default('mongodb://127.0.0.1:27017/meridian'),
   /** Where the website is served from. Used for security checks and links in emails. */
   APP_ORIGIN: z.url().default('http://localhost:5173'),
+  /**
+   * Secret used to sign login tokens. Anyone who knows it could create valid logins,
+   * so it must be long, random and private. Required in production.
+   */
+  JWT_ACCESS_SECRET: optional(z.string().min(32)),
+  /** Email server address, e.g. smtp://user:pass@smtp.example.com:587. Empty = print emails to the log. */
+  SMTP_URL: optional(z.string().startsWith('smtp')),
+  MAIL_FROM: z.string().default('Meridian <no-reply@meridian.local>'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 
@@ -39,5 +52,15 @@ if (!parsed.success) {
   process.exit(1);
 }
 
-export const env = parsed.data;
+if (parsed.data.NODE_ENV === 'production' && !parsed.data.JWT_ACCESS_SECRET) {
+  console.error('❌ JWT_ACCESS_SECRET is required in production.');
+  process.exit(1);
+}
+
+export const env = {
+  ...parsed.data,
+  // In development and tests a random secret is fine: it only means access tokens
+  // stop working after a restart, and the refresh token quietly issues new ones.
+  JWT_ACCESS_SECRET: parsed.data.JWT_ACCESS_SECRET ?? randomBytes(48).toString('base64url'),
+};
 export const isProduction = env.NODE_ENV === 'production';

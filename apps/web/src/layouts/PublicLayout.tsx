@@ -1,6 +1,8 @@
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router';
 import { APP_NAME } from '@meridian/shared';
+import { buttonStyles } from '../components/ui/button';
 import { Logo } from '../components/ui/logo';
+import { useMe } from '../features/auth/auth.api';
 import { SystemStatus } from '../features/system/SystemStatus';
 import { ThemeToggle } from '../features/theme/ThemeToggle';
 import { cn } from '../lib/cn';
@@ -10,6 +12,7 @@ import { cn } from '../lib/cn';
  * Navigation links are added as their pages are built, so no link ever leads nowhere.
  */
 export function PublicLayout() {
+  const { data: user, isPending } = useMe();
   return (
     <div className="flex min-h-dvh flex-col">
       <a
@@ -39,6 +42,24 @@ export function PublicLayout() {
               </NavLink>
             )}
             <ThemeToggle />
+            {!isPending &&
+              (user ? (
+                <Link to="/home" className={cn(buttonStyles('primary', 'sm'), 'ml-2')}>
+                  Go to my home
+                </Link>
+              ) : (
+                <>
+                  <Link
+                    to="/login"
+                    className={cn(buttonStyles('ghost', 'sm'), 'ml-1 max-sm:hidden')}
+                  >
+                    Sign in
+                  </Link>
+                  <Link to="/signup" className={cn(buttonStyles('primary', 'sm'), 'ml-1')}>
+                    Sign up
+                  </Link>
+                </>
+              ))}
           </nav>
         </div>
       </header>

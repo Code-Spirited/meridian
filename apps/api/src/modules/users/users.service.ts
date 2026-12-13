@@ -1,0 +1,86 @@
+import { isValidObjectId, trusted } from 'mongoose';
+import type { ChangePasswordInput, SessionInfo, UpdateProfileInput } from '@meridian/shared';
+import { hashPassword, verifyPassword } from '../../lib/password.js';
+import { AppError } from '../../middleware/errors.js';
+import { Session } from '../../models/session.model.js';
+import { Token } from '../../models/token.model.js';
+import { User, type UserDocument } from '../../models/user.model.js';
+
+/** Business rules for "my account": profile, password, devices, deleting the account. */
+
+/**
+ * "All sessions of this user except the current one".
+ * `trusted()` marks the `$ne` ("not equal") operator as written by us: the database
+ * connection blocks operators by default, because they could come from an attacker (§5.5).
+ */
+function otherSessionsFilter(userId: string, currentSessionId?: string) {
+  return currentSessionId ? { userId, _id: trusted({ $ne: currentSessionId }) } : { userId };
+}
+
+export async function updateProfile(user: UserDocument, input: UpdateProfileInput) {
+  user.set({ name: input.name, headline: input.headline ?? '', bio: input.bio ?? '' });
+  await user.save();
+  return user;
+}
+
+async function assertPassword(userId: string, password: string, message: string) {
+  const withHash = await User.findById(userId).select('+passwordHash');
+  if (!withHash || !(await verifyPassword(withHash.passwordHash, password))) {
+    throw new AppError(400, 'WRONG_PASSWORD', message, [{ path: 'currentPassword', message }]);
+  }
+  return withHash;
+}
+
+/** Changing the password signs out every OTHER device (keeps the current one signed in). */
+export async function changePassword(
+  userId: string,
+  currentSessionId: string | undefined,
+  input: ChangePasswordInput,
+) {
+  const user = await assertPassword(
+    userId,
+    input.currentPassword,
+    'Your current password is incorrect.',
+  );
+  user.passwordHash = await hashPassword(input.newPassword);
+  await user.save();
+  await Session.deleteMany(otherSessionsFilter(userId, currentSessionId));
+}
+
+export async function listSessions(
+  userId: string,
+  currentSessionId?: string,
+): Promise<SessionInfo[]> {
+  const sessions = await Session.find({ userId }).sort({ lastUsedAt: -1 });
+  return sessions.map((s) => ({
+    id: s.id as string,
+    device: s.device,
+    createdAt: (s.get('createdAt') as Date).toISOString(),
+    lastUsedAt: s.lastUsedAt.toISOString(),
+    current: s.id === currentSessionId,
+  }));
+}
+
+export async function endSession(userId: string, sessionId: string) {
+  if (!isValidObjectId(sessionId))
+    throw new AppError(404, 'NOT_FOUND', 'That session no longer exists.');
+  // The userId condition makes sure people can only end their OWN sessions.
+  const result = await Session.deleteOne({ _id: sessionId, userId });
+  if (result.deletedCount === 0)
+    throw new AppError(404, 'NOT_FOUND', 'That session no longer exists.');
+}
+
+export async function endOtherSessions(userId: string, currentSessionId?: string) {
+  await Session.deleteMany(otherSessionsFilter(userId, currentSessionId));
+}
+
+/**
+ * Deletes the account and everything that belongs only to it.
+ * Later phases add their data here (enrollments, notes, …). Records that must be kept
+ * for legal reasons, such as payment records, will be anonymized instead of deleted.
+ */
+export async function deleteAccount(userId: string, password: string) {
+  await assertPassword(userId, password, 'Your password is incorrect.');
+  await Promise.all([Session.deleteMany({ userId }), Token.deleteMany({ userId })]);
+  await User.deleteOne({ _id: userId });
+}
