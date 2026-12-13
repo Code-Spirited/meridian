@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router';
+import { Link, NavLink, Outlet } from 'react-router';
 import { APP_NAME } from '@meridian/shared';
 import { buttonStyles } from '../components/ui/button';
 import { Logo } from '../components/ui/logo';
@@ -28,12 +28,23 @@ export function PublicLayout() {
             <Logo />
           </Link>
           <nav aria-label="Main" className="flex items-center gap-1">
+            <NavLink
+              to="/explore"
+              className={({ isActive }) =>
+                cn(
+                  'rounded-full px-4 py-2 text-sm font-medium transition-colors hover:bg-surface-2',
+                  isActive ? 'text-ink' : 'text-muted',
+                )
+              }
+            >
+              Explore
+            </NavLink>
             {import.meta.env.DEV && (
               <NavLink
                 to="/design"
                 className={({ isActive }) =>
                   cn(
-                    'rounded-full px-4 py-2 text-sm font-medium transition-colors hover:bg-surface-2',
+                    'rounded-full px-4 py-2 text-sm font-medium transition-colors hover:bg-surface-2 max-md:hidden',
                     isActive ? 'text-ink' : 'text-muted',
                   )
                 }
@@ -76,7 +87,6 @@ export function PublicLayout() {
           <SystemStatus />
         </div>
       </footer>
-      <ScrollRestoration />
     </div>
   );
 }

@@ -2,6 +2,8 @@ import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 import { GuestOnly, RequireAuth } from '../features/auth/guards';
 import { AppLayout } from '../layouts/AppLayout';
 import { AuthLayout } from '../layouts/AuthLayout';
+import { ContentLayout } from '../layouts/ContentLayout';
+import { AppRoot } from './AppRoot';
 import { PublicLayout } from '../layouts/PublicLayout';
 import { HomeDashboardPage } from '../pages/app/HomeDashboardPage';
 import { ForgotPasswordPage } from '../pages/auth/ForgotPasswordPage';
@@ -9,6 +11,10 @@ import { LoginPage } from '../pages/auth/LoginPage';
 import { ResetPasswordPage } from '../pages/auth/ResetPasswordPage';
 import { SignupPage } from '../pages/auth/SignupPage';
 import { VerifyEmailPage } from '../pages/auth/VerifyEmailPage';
+import { CategoryPage } from '../pages/catalog/CategoryPage';
+import { CoursePage } from '../pages/catalog/CoursePage';
+import { ExplorePage } from '../pages/catalog/ExplorePage';
+import { InstructorPage } from '../pages/catalog/InstructorPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { RootRoute } from '../pages/RootRoute';
 import { RouteErrorPage } from '../pages/RouteErrorPage';
@@ -30,10 +36,22 @@ if (import.meta.env.DEV) {
  */
 export const router = createBrowserRouter([
   {
+    element: <AppRoot />,
     errorElement: <RouteErrorPage />,
     children: [
       // Visitors' frame: top bar + footer
       { element: <PublicLayout />, children: publicPages },
+
+      // Catalog: open to everyone, shown in the sidebar frame when signed in
+      {
+        element: <ContentLayout />,
+        children: [
+          { path: 'explore', element: <ExplorePage /> },
+          { path: 'categories/:slug', element: <CategoryPage /> },
+          { path: 'courses/:slug', element: <CoursePage /> },
+          { path: 'instructors/:id', element: <InstructorPage /> },
+        ],
+      },
 
       // Sign-in pages
       {

@@ -1,5 +1,5 @@
 import { CheckCircle2 } from 'lucide-react';
-import { Link, Outlet, ScrollRestoration } from 'react-router';
+import { Link, Outlet } from 'react-router';
 import { APP_NAME } from '@meridian/shared';
 import { Logo } from '../components/ui/logo';
 import { ThemeToggle } from '../features/theme/ThemeToggle';
@@ -53,7 +53,6 @@ export function AuthLayout() {
           </ul>
         </div>
       </aside>
-      <ScrollRestoration />
     </div>
   );
 }

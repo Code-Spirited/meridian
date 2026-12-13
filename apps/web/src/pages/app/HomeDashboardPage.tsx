@@ -1,8 +1,9 @@
-import { Check, MailWarning, Sparkles } from 'lucide-react';
+import { Check, Compass, MailWarning } from 'lucide-react';
 import { Link } from 'react-router';
 import { buttonStyles } from '../../components/ui/button';
 import { useMe } from '../../features/auth/auth.api';
 import { ResendVerificationButton } from '../../features/auth/ResendVerificationButton';
+import { NewCourses } from '../../features/catalog/NewCourses';
 import { cn } from '../../lib/cn';
 import { usePageTitle } from '../../lib/usePageTitle';
 
@@ -54,7 +55,7 @@ export function HomeDashboardPage() {
         <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
           {greeting()}, {firstName}
         </h1>
-        <p className="mt-2 text-muted">Here’s where your learning will come together.</p>
+        <p className="mt-2 text-muted">Here’s where your learning comes together.</p>
       </header>
 
       {!user.emailVerified && (
@@ -155,21 +156,39 @@ export function HomeDashboardPage() {
           </section>
         )}
 
-        <section className="relative overflow-hidden rounded-card bg-linear-to-br from-feature-from to-feature-to p-6 text-white shadow-float sm:p-8">
+        <section className="relative flex flex-col overflow-hidden rounded-card bg-linear-to-br from-feature-from to-feature-to p-6 text-white shadow-float sm:p-8">
           <div
             aria-hidden
             className="absolute -top-16 -right-16 size-56 rounded-full bg-accent/25 blur-3xl"
           />
-          <div className="relative">
-            <Sparkles className="size-6 text-accent" aria-hidden />
-            <h2 className="mt-4 text-xl font-bold tracking-tight">Courses open soon</h2>
+          <div className="relative flex flex-1 flex-col">
+            <Compass className="size-6 text-accent" aria-hidden />
+            <h2 className="mt-4 text-xl font-bold tracking-tight">Start with a free course</h2>
             <p className="mt-2 text-[15px] leading-relaxed text-white/75">
-              The first reviewed courses are being prepared. When they open, this page will show
-              your courses, your progress, and where to continue.
+              Short lessons and quizzes that explain every answer. Pick one that fits where you are
+              today.
             </p>
+            <Link
+              to="/explore"
+              className={cn(buttonStyles('primary'), 'mt-6 self-start lg:mt-auto')}
+            >
+              Explore courses
+            </Link>
           </div>
         </section>
       </div>
+
+      <section aria-labelledby="new-courses-title" className="pt-4">
+        <div className="mb-6 flex items-end justify-between gap-4">
+          <h2 id="new-courses-title" className="text-2xl font-bold tracking-tight text-ink">
+            New on Meridian
+          </h2>
+          <Link to="/explore" className="text-sm font-semibold text-accent-text hover:underline">
+            See all
+          </Link>
+        </div>
+        <NewCourses limit={3} />
+      </section>
     </div>
   );
 }

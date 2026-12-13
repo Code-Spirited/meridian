@@ -1,6 +1,14 @@
 import * as Menu from '@radix-ui/react-dropdown-menu';
-import { Home, LogOut, Settings, ShieldCheck, UserRound, type LucideIcon } from 'lucide-react';
-import { Link, NavLink, Outlet, ScrollRestoration, useNavigate } from 'react-router';
+import {
+  Compass,
+  Home,
+  LogOut,
+  Settings,
+  ShieldCheck,
+  UserRound,
+  type LucideIcon,
+} from 'lucide-react';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 import { APP_NAME } from '@meridian/shared';
 import { Avatar } from '../components/ui/avatar';
 import { Logo } from '../components/ui/logo';
@@ -24,6 +32,7 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { to: '/home', label: 'Home', icon: Home, end: true },
+  { to: '/explore', label: 'Explore', icon: Compass },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
@@ -205,7 +214,6 @@ export function AppLayout() {
           );
         })}
       </nav>
-      <ScrollRestoration />
     </div>
   );
 }

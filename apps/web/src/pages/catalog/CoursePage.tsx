@@ -1,0 +1,348 @@
+import {
+  BarChart3,
+  BookOpen,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Clock,
+  FileText,
+  Globe,
+  ListChecks,
+  PlayCircle,
+  type LucideIcon,
+} from 'lucide-react';
+import { useState } from 'react';
+import { Link, useParams } from 'react-router';
+import { formatDuration, formatPrice, type CourseDetail, type LessonType } from '@meridian/shared';
+import { categoryStyle, CategoryTag } from '../../components/course/category';
+import { CourseCover } from '../../components/course/CourseCover';
+import { Avatar } from '../../components/ui/avatar';
+import { Button, buttonStyles } from '../../components/ui/button';
+import { FullPageLoader } from '../../components/ui/loader';
+import { Markdown } from '../../components/ui/markdown';
+import { useMe } from '../../features/auth/auth.api';
+import { useCourse } from '../../features/catalog/catalog.api';
+import { ApiRequestError } from '../../lib/api';
+import { cn } from '../../lib/cn';
+import { usePageTitle } from '../../lib/usePageTitle';
+import { NotFoundPage } from '../NotFoundPage';
+
+const lessonIcon: Record<LessonType, LucideIcon> = {
+  video: PlayCircle,
+  article: FileText,
+  quiz: ListChecks,
+};
+const lessonTypeLabel: Record<LessonType, string> = {
+  video: 'Video',
+  article: 'Reading',
+  quiz: 'Quiz',
+};
+const levelLabel = {
+  beginner: 'Beginner',
+  intermediate: 'Intermediate',
+  advanced: 'Advanced',
+} as const;
+const languageName = (code: string) =>
+  new Intl.DisplayNames(['en'], { type: 'language' }).of(code) ?? code;
+const monthYear = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' });
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="space-y-5">
+      <h2 className="text-2xl font-bold tracking-tight text-ink">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+/** The curriculum: sections that open and close. The first one starts open. */
+function Curriculum({ course }: { course: CourseDetail }) {
+  const [open, setOpen] = useState<Set<string>>(
+    () => new Set(course.sections[0] ? [course.sections[0].id] : []),
+  );
+  const allOpen = open.size === course.sections.length;
+  const toggle = (id: string) =>
+    setOpen((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  return (
+    <div>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
+        <p>
+          {course.sections.length} sections · {course.lessonCount} lessons ·{' '}
+          {formatDuration(course.totalDurationSec)} total
+        </p>
+        <button
+          type="button"
+          className="font-semibold text-accent-text hover:underline"
+          onClick={() => setOpen(allOpen ? new Set() : new Set(course.sections.map((s) => s.id)))}
+        >
+          {allOpen ? 'Collapse all' : 'Expand all'}
+        </button>
+      </div>
+      <div className="overflow-hidden rounded-card border border-line bg-surface">
+        {course.sections.map((section, index) => {
+          const isOpen = open.has(section.id);
+          const panelId = `section-${section.id}`;
+          return (
+            <div key={section.id} className={cn(index > 0 && 'border-t border-line')}>
+              <h3>
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
+                  onClick={() => toggle(section.id)}
+                  className="flex w-full items-center gap-4 px-5 py-4 text-left transition-colors hover:bg-surface-2 sm:px-6"
+                >
+                  <ChevronDown
+                    className={cn(
+                      'size-4 shrink-0 text-muted transition-transform',
+                      isOpen ? 'rotate-0' : '-rotate-90',
+                    )}
+                    aria-hidden
+                  />
+                  <span className="flex-1 font-semibold text-ink">
+                    <span className="mr-2 text-muted">{index + 1}.</span>
+                    {section.title}
+                  </span>
+                  <span className="shrink-0 text-[13px] text-muted">
+                    {section.lessons.length} lessons · {formatDuration(section.durationSec)}
+                  </span>
+                </button>
+              </h3>
+              {isOpen && (
+                <ul id={panelId} className="border-t border-line/70 pb-2">
+                  {section.lessons.map((lesson) => {
+                    const Icon = lessonIcon[lesson.type];
+                    return (
+                      <li
+                        key={lesson.id}
+                        className="flex items-center gap-4 px-5 py-3 sm:px-6 sm:pl-14"
+                      >
+                        <Icon className="size-4 shrink-0 text-muted" aria-hidden />
+                        <span className="sr-only">{lessonTypeLabel[lesson.type]}:</span>
+                        <span className="flex-1 text-[15px] text-ink">{lesson.title}</span>
+                        {lesson.isPreview && (
+                          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent-text">
+                            Free preview
+                          </span>
+                        )}
+                        <span className="w-14 shrink-0 text-right text-[13px] text-muted tabular-nums">
+                          {formatDuration(lesson.durationSec)}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function EnrollCard({ course }: { course: CourseDetail }) {
+  const { data: user } = useMe();
+  const lessons = course.sections.flatMap((s) => s.lessons);
+  const counts = {
+    reading: lessons.filter((l) => l.type === 'article').length,
+    quiz: lessons.filter((l) => l.type === 'quiz').length,
+    video: lessons.filter((l) => l.type === 'video').length,
+  };
+  const includes = [
+    { icon: Clock, text: `${formatDuration(course.totalDurationSec)} of learning` },
+    counts.video > 0 && { icon: PlayCircle, text: `${counts.video} video lessons` },
+    counts.reading > 0 && { icon: FileText, text: `${counts.reading} reading lessons` },
+    counts.quiz > 0 && { icon: ListChecks, text: `${counts.quiz} quizzes with explanations` },
+    { icon: BarChart3, text: `${levelLabel[course.level]} level` },
+  ].filter(Boolean) as { icon: LucideIcon; text: string }[];
+
+  return (
+    <div className="rounded-card bg-surface p-4 shadow-float">
+      <CourseCover
+        slug={course.slug}
+        color={course.category.color}
+        imageUrl={course.coverImageUrl}
+      />
+      <div className="px-2 pt-5 pb-2">
+        <p
+          className={cn(
+            'text-3xl font-bold tracking-tight',
+            course.priceCents === 0 ? 'text-success' : 'text-ink',
+          )}
+        >
+          {formatPrice(course.priceCents, course.currency)}
+        </p>
+        {/* Enrollment arrives with the lesson player in the next phase; until then, say so plainly. */}
+        <Button size="lg" className="mt-4 w-full" disabled aria-describedby="enroll-note">
+          Enrollment opens soon
+        </Button>
+        <p id="enroll-note" className="mt-3 text-[13px] leading-relaxed text-muted">
+          We’re finishing the lesson player.{' '}
+          {user
+            ? 'You’ll be able to start this course from here shortly.'
+            : 'Create a free account now, and start as soon as it opens.'}
+        </p>
+        {!user && (
+          <Link
+            to={`/signup?next=${encodeURIComponent(`/courses/${course.slug}`)}`}
+            className={cn(buttonStyles('secondary'), 'mt-4 w-full')}
+          >
+            Create a free account
+          </Link>
+        )}
+        <h2 className="mt-6 text-sm font-semibold text-ink">This course includes</h2>
+        <ul className="mt-3 space-y-2.5">
+          {includes.map(({ icon: Icon, text }) => (
+            <li key={text} className="flex items-center gap-3 text-sm text-muted">
+              <Icon className="size-4 shrink-0" aria-hidden />
+              {text}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+export function CoursePage() {
+  const { slug = '' } = useParams();
+  const { data: course, isPending, error } = useCourse(slug);
+  usePageTitle(course?.title ?? 'Course');
+
+  if (isPending) return <FullPageLoader />;
+  if (error instanceof ApiRequestError && error.status === 404) return <NotFoundPage />;
+  if (!course) return <NotFoundPage />;
+
+  return (
+    <article className="mx-auto grid max-w-7xl gap-x-12 gap-y-10 px-5 py-10 sm:px-8 lg:grid-cols-[1fr_380px] lg:py-14">
+      {/* Order on phones: header → enroll card → details. On large screens the card sits
+          in its own column and stays in view while scrolling ("sticky"). */}
+      <header
+        className="min-w-0 lg:col-start-1 lg:row-start-1"
+        style={categoryStyle(course.category.color)}
+      >
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-muted">
+          <Link to="/explore" className="hover:text-ink hover:underline">
+            Explore
+          </Link>
+          <ChevronRight className="size-3.5" aria-hidden />
+          <Link
+            to={`/categories/${course.category.slug}`}
+            className="hover:text-ink hover:underline"
+          >
+            {course.category.name}
+          </Link>
+        </nav>
+        <CategoryTag name={course.category.name} color={course.category.color} className="mt-6" />
+        <h1 className="mt-4 text-[34px] leading-tight font-bold tracking-[-0.02em] text-balance text-ink sm:text-[44px]">
+          {course.title}
+        </h1>
+        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted text-pretty">
+          {course.subtitle}
+        </p>
+        <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+          <li className="inline-flex items-center gap-2">
+            <BarChart3 className="size-4" aria-hidden /> {levelLabel[course.level]}
+          </li>
+          <li className="inline-flex items-center gap-2">
+            <Clock className="size-4" aria-hidden /> {formatDuration(course.totalDurationSec)}
+          </li>
+          <li className="inline-flex items-center gap-2">
+            <BookOpen className="size-4" aria-hidden /> {course.lessonCount} lessons
+          </li>
+          <li className="inline-flex items-center gap-2">
+            <Globe className="size-4" aria-hidden /> {languageName(course.language)}
+          </li>
+          <li>Updated {monthYear.format(new Date(course.updatedAt))}</li>
+        </ul>
+        <p className="mt-6 text-sm text-muted">
+          Created by{' '}
+          <Link
+            to={`/instructors/${course.instructor.id}`}
+            className="font-semibold text-ink hover:underline"
+          >
+            {course.instructor.name}
+          </Link>
+        </p>
+      </header>
+
+      <aside className="lg:col-start-2 lg:row-span-2 lg:row-start-1" aria-label="Enrollment">
+        <div className="lg:sticky lg:top-24">
+          <EnrollCard course={course} />
+        </div>
+      </aside>
+
+      <div className="min-w-0 space-y-12 lg:col-start-1 lg:row-start-2">
+        {course.outcomes.length > 0 && (
+          <Section title="What you’ll learn">
+            <ul className="grid gap-x-8 gap-y-3 rounded-card bg-surface p-6 shadow-card sm:grid-cols-2 sm:p-8">
+              {course.outcomes.map((outcome) => (
+                <li key={outcome} className="flex gap-3 text-[15px] leading-relaxed text-ink">
+                  <Check
+                    className="mt-1 size-4 shrink-0 text-success"
+                    strokeWidth={2.5}
+                    aria-hidden
+                  />
+                  {outcome}
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
+
+        <Section title="Course content">
+          <Curriculum course={course} />
+        </Section>
+
+        {course.requirements.length > 0 && (
+          <Section title="Requirements">
+            <ul className="list-disc space-y-2 pl-5 text-[15px] text-ink marker:text-muted">
+              {course.requirements.map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ul>
+          </Section>
+        )}
+
+        <Section title="About this course">
+          <Markdown>{course.description}</Markdown>
+        </Section>
+
+        {course.audience.length > 0 && (
+          <Section title="Who this course is for">
+            <ul className="list-disc space-y-2 pl-5 text-[15px] text-ink marker:text-muted">
+              {course.audience.map((a) => (
+                <li key={a}>{a}</li>
+              ))}
+            </ul>
+          </Section>
+        )}
+
+        <Section title="Your instructor">
+          <Link
+            to={`/instructors/${course.instructor.id}`}
+            className="flex gap-5 rounded-card bg-surface p-6 shadow-card transition-shadow hover:shadow-float"
+          >
+            <Avatar name={course.instructor.name} size="lg" />
+            <div>
+              <p className="text-lg font-bold text-ink">{course.instructor.name}</p>
+              <p className="text-sm text-muted">{course.instructor.headline}</p>
+              {course.instructor.bio && (
+                <p className="mt-3 text-[15px] leading-relaxed text-ink/85">
+                  {course.instructor.bio}
+                </p>
+              )}
+            </div>
+          </Link>
+        </Section>
+      </div>
+    </article>
+  );
+}

@@ -11,8 +11,9 @@ A calm, premium online learning platform, built with MongoDB, Express, React and
 | -------------------------------------------------------------------------------------------- | --------------------------------- |
 | 0. Foundations: project set-up, design system, light/dark mode, API health check             | ✅ Done                           |
 | 1. Accounts: sign-up/in, sessions and devices, email links, password reset, profile, sidebar | ✅ Done                           |
-| 2. Catalog                                                                                   | Next                              |
-| 3–9                                                                                          | Planned (see ARCHITECTURE.md §18) |
+| 2. Catalog: Explore with search and filters, course and instructor pages, 3 starter courses  | ✅ Done                           |
+| 3. Learning (enrollment, course player, progress)                                            | Next                              |
+| 4–9                                                                                          | Planned (see ARCHITECTURE.md §18) |
 
 ## Requirements
 
@@ -30,10 +31,14 @@ Copy-Item .env.example .env
 ```
 
 ```powershell
+npm run seed -w @meridian/api
+```
+
+```powershell
 npm run dev
 ```
 
-Then open http://localhost:5173. The footer should say **All systems normal**: that means the website reached the API, and the API reached the database.
+`seed` loads the starter courses (safe to run again). Then open http://localhost:5173. The footer should say **All systems normal**: that means the website reached the API, and the API reached the database.
 
 ## Commands
 

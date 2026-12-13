@@ -9,6 +9,7 @@ import { authenticate } from './middleware/auth.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 import { requireSameOrigin } from './middleware/origin.js';
 import { authRouter } from './modules/auth/auth.routes.js';
+import { catalogRouter } from './modules/catalog/catalog.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import { meRouter } from './modules/users/users.routes.js';
 
@@ -53,6 +54,7 @@ export function createApp() {
   app.use(`${API_PREFIX}/health`, healthRouter);
   app.use(`${API_PREFIX}/auth`, authRouter);
   app.use(`${API_PREFIX}/me`, meRouter);
+  app.use(API_PREFIX, catalogRouter);
 
   // 7. Nothing matched → 404. Any error → one standard error shape.
   app.use(notFound);
