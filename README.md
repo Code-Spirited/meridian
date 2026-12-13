@@ -1,0 +1,59 @@
+# Meridian
+
+A calm, premium online learning platform, built with MongoDB, Express, React and Node.js (MERN) in TypeScript.
+
+- **Plan and architecture:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- **Lessons, phase by phase:** [docs/learning/](docs/learning/)
+
+## Status
+
+| Phase                                                                            | State                             |
+| -------------------------------------------------------------------------------- | --------------------------------- |
+| 0. Foundations: project set-up, design system, light/dark mode, API health check | ✅ Done                           |
+| 1. Accounts                                                                      | Next                              |
+| 2–9                                                                              | Planned (see ARCHITECTURE.md §18) |
+
+## Requirements
+
+- **Node.js 22.12 or newer** (developed on Node 24)
+- **MongoDB 8** running locally on port 27017 (or any MongoDB address set in `.env`)
+
+## Getting started
+
+```powershell
+npm install
+```
+
+```powershell
+Copy-Item .env.example .env
+```
+
+```powershell
+npm run dev
+```
+
+Then open http://localhost:5173. The footer should say **All systems normal**: that means the website reached the API, and the API reached the database.
+
+## Commands
+
+| Command          | What it does                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------------- |
+| `npm run dev`    | Starts the API (port 4000) and the website (port 5173), and restarts them when files change |
+| `npm run check`  | Runs every quality check: types, lint, formatting, tests                                    |
+| `npm test`       | Runs the automated tests only                                                               |
+| `npm run build`  | Builds the production version of both apps                                                  |
+| `npm start`      | Runs the built API                                                                          |
+| `npm run format` | Formats all code with Prettier                                                              |
+
+## Project layout
+
+```
+apps/web         Frontend: React single-page app (Vite, Tailwind CSS)
+apps/api         Backend: Express API connected to MongoDB
+packages/shared  Validation rules and types used by both
+docs/            Architecture and learning guides
+```
+
+## Development-only pages
+
+- `/design`: the living design system (colors, type, buttons, surfaces). It isn't included in production builds.

@@ -1,0 +1,138 @@
+/*
+ * Meridian design system — global styles and design tokens.
+ * (See ARCHITECTURE.md §7–§8.)
+ *
+ * HOW THEMES WORK
+ * 1. Each color is a CSS variable ("token") such as --bg or --ink.
+ * 2. :root holds the LIGHT values; .dark holds the DARK values.
+ * 3. The theme switch adds or removes the "dark" class on <html>, and every
+ *    token changes at once. Components never contain theme-specific colors.
+ */
+@import 'tailwindcss';
+@import '@fontsource-variable/plus-jakarta-sans';
+
+/* Lets us write `dark:` in class names; it applies when <html class="dark">. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #f7f5f1;
+  --surface: #ffffff;
+  --surface-2: #f1eee8;
+  --ink: #1b1a17;
+  --muted: #6b665e;
+  --line: #ece7df;
+  --accent: #f5b21b;
+  --accent-hover: #e9a50e;
+  --on-accent: #1b1a17;
+  --accent-text: #9a5800;
+  --accent-soft: #fdf1d6;
+  --ember: #e2701a;
+  --success: #1f7a4d;
+  --warning: #a25a00;
+  --danger: #c0352b;
+  --on-danger: #ffffff;
+  --feature-from: #1f1d22;
+  --feature-to: #3a2a1c;
+  --shadow-card: 0 1px 2px rgb(27 26 23 / 0.04), 0 12px 32px -12px rgb(27 26 23 / 0.1);
+  --shadow-float: 0 4px 12px rgb(27 26 23 / 0.08), 0 24px 48px -16px rgb(27 26 23 / 0.18);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #121110;
+  --surface: #1b1a18;
+  --surface-2: #23211e;
+  --ink: #eeebe6;
+  --muted: #a39e95;
+  --line: #2d2a26;
+  --accent: #f5b21b;
+  --accent-hover: #f7c04a;
+  --on-accent: #1b1a17;
+  --accent-text: #f7c04a;
+  --accent-soft: #33280f;
+  --ember: #f08a3c;
+  --success: #4cc38a;
+  --warning: #f2b45a;
+  --danger: #f2766b;
+  --on-danger: #1b1a17;
+  --feature-from: #26231f;
+  --feature-to: #3d2c1c;
+  --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.04);
+  --shadow-float: 0 0 0 1px rgb(255 255 255 / 0.06), 0 24px 48px -16px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+/* Connects the tokens to Tailwind, so we can write e.g. `bg-surface text-ink`. */
+@theme inline {
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-ember: var(--ember);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-on-danger: var(--on-danger);
+  --color-feature-from: var(--feature-from);
+  --color-feature-to: var(--feature-to);
+  --shadow-card: var(--shadow-card);
+  --shadow-float: var(--shadow-float);
+  --radius-card: 20px;
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100dvh;
+  }
+
+  /* Visible keyboard focus everywhere (mouse clicks don't show it, keyboards do). */
+  :focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  ::selection {
+    background: var(--accent-soft);
+  }
+}
+
+/* A soft color fade, applied only for a moment while the theme switches. */
+.theme-transition,
+.theme-transition *,
+.theme-transition *::before,
+.theme-transition *::after {
+  transition:
+    background-color 200ms ease-out,
+    border-color 200ms ease-out,
+    color 200ms ease-out,
+    fill 200ms ease-out !important;
+}
+
+/* People who ask their device to reduce motion get no animations. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
