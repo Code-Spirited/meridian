@@ -12,16 +12,18 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
+import { toast } from 'sonner';
 import { formatDuration, formatPrice, type CourseDetail, type LessonType } from '@meridian/shared';
 import { categoryStyle, CategoryTag } from '../../components/course/category';
 import { CourseCover } from '../../components/course/CourseCover';
 import { Avatar } from '../../components/ui/avatar';
 import { Button, buttonStyles } from '../../components/ui/button';
-import { FullPageLoader } from '../../components/ui/loader';
+import { FullPageLoader, Spinner } from '../../components/ui/loader';
 import { Markdown } from '../../components/ui/markdown';
 import { useMe } from '../../features/auth/auth.api';
 import { useCourse } from '../../features/catalog/catalog.api';
+import { useEnroll, usePlayerOutline } from '../../features/learning/learning.api';
 import { ApiRequestError } from '../../lib/api';
 import { cn } from '../../lib/cn';
 import { usePageTitle } from '../../lib/usePageTitle';
@@ -57,6 +59,8 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 /** The curriculum: sections that open and close. The first one starts open. */
 function Curriculum({ course }: { course: CourseDetail }) {
+  const { data: user } = useMe();
+  const enrolled = Boolean(usePlayerOutline(course.slug, Boolean(user)).data?.enrollment);
   const [open, setOpen] = useState<Set<string>>(
     () => new Set(course.sections[0] ? [course.sections[0].id] : []),
   );
@@ -125,8 +129,18 @@ function Curriculum({ course }: { course: CourseDetail }) {
                       >
                         <Icon className="size-4 shrink-0 text-muted" aria-hidden />
                         <span className="sr-only">{lessonTypeLabel[lesson.type]}:</span>
-                        <span className="flex-1 text-[15px] text-ink">{lesson.title}</span>
-                        {lesson.isPreview && (
+                        {/* Lessons you can open (free previews, or every lesson once enrolled) are links. */}
+                        {lesson.isPreview || enrolled ? (
+                          <Link
+                            to={`/learn/${course.slug}/${lesson.id}`}
+                            className="flex-1 text-[15px] text-ink underline decoration-line underline-offset-4 hover:decoration-accent-text"
+                          >
+                            {lesson.title}
+                          </Link>
+                        ) : (
+                          <span className="flex-1 text-[15px] text-ink">{lesson.title}</span>
+                        )}
+                        {lesson.isPreview && !enrolled && (
                           <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent-text">
                             Free preview
                           </span>
@@ -147,8 +161,99 @@ function Curriculum({ course }: { course: CourseDetail }) {
   );
 }
 
-function EnrollCard({ course }: { course: CourseDetail }) {
+/** The main action for this course, depending on who is looking. */
+function EnrollAction({ course }: { course: CourseDetail }) {
   const { data: user } = useMe();
+  const navigate = useNavigate();
+  const outline = usePlayerOutline(course.slug, Boolean(user));
+  const enroll = useEnroll(course.slug);
+  const enrollment = outline.data?.enrollment ?? null;
+
+  if (course.priceCents > 0) {
+    // Buying arrives with payments (Phase 5); say so instead of showing a button that can't work.
+    return (
+      <>
+        <Button size="lg" className="mt-4 w-full" disabled aria-describedby="buy-note">
+          Purchasing opens soon
+        </Button>
+        <p id="buy-note" className="mt-3 text-[13px] text-muted">
+          Paid courses can be bought once payments are switched on.
+        </p>
+      </>
+    );
+  }
+  if (!user) {
+    return (
+      <>
+        <Link
+          to={`/signup?next=${encodeURIComponent(`/courses/${course.slug}`)}`}
+          className={cn(buttonStyles('primary', 'lg'), 'mt-4 w-full')}
+        >
+          Enroll for free
+        </Link>
+        <p className="mt-3 text-[13px] text-muted">
+          Create a free account to enroll. It takes a minute.
+        </p>
+      </>
+    );
+  }
+  if (outline.isPending)
+    return <div className="mt-4 h-13 animate-pulse rounded-full bg-surface-2" aria-hidden />;
+  if (enrollment) {
+    return (
+      <>
+        <div className="mt-4 flex items-center gap-3">
+          <div
+            className="h-2 flex-1 rounded-full bg-surface-2"
+            role="progressbar"
+            aria-label="Your progress"
+            aria-valuenow={enrollment.percent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <div
+              className="h-full rounded-full bg-ember"
+              style={{ width: `${enrollment.percent}%` }}
+            />
+          </div>
+          <span className="text-sm font-semibold text-ink tabular-nums">{enrollment.percent}%</span>
+        </div>
+        <Link
+          to={`/learn/${course.slug}`}
+          className={cn(buttonStyles('primary', 'lg'), 'mt-4 w-full')}
+        >
+          {enrollment.completedAt
+            ? 'Review course'
+            : enrollment.percent > 0
+              ? 'Continue learning'
+              : 'Start learning'}
+        </Link>
+      </>
+    );
+  }
+  return (
+    <Button
+      size="lg"
+      className="mt-4 w-full"
+      disabled={enroll.isPending}
+      onClick={() =>
+        enroll.mutate(undefined, {
+          onSuccess: () => {
+            toast.success(`You’re enrolled in ${course.title}`);
+            navigate(`/learn/${course.slug}`);
+          },
+          onError: (e) =>
+            toast.error(e instanceof ApiRequestError ? e.message : 'Couldn’t enroll. Try again.'),
+        })
+      }
+    >
+      {enroll.isPending && <Spinner />}
+      Enroll for free
+    </Button>
+  );
+}
+
+function EnrollCard({ course }: { course: CourseDetail }) {
   const lessons = course.sections.flatMap((s) => s.lessons);
   const counts = {
     reading: lessons.filter((l) => l.type === 'article').length,
@@ -179,24 +284,7 @@ function EnrollCard({ course }: { course: CourseDetail }) {
         >
           {formatPrice(course.priceCents, course.currency)}
         </p>
-        {/* Enrollment arrives with the lesson player in the next phase; until then, say so plainly. */}
-        <Button size="lg" className="mt-4 w-full" disabled aria-describedby="enroll-note">
-          Enrollment opens soon
-        </Button>
-        <p id="enroll-note" className="mt-3 text-[13px] leading-relaxed text-muted">
-          We’re finishing the lesson player.{' '}
-          {user
-            ? 'You’ll be able to start this course from here shortly.'
-            : 'Create a free account now, and start as soon as it opens.'}
-        </p>
-        {!user && (
-          <Link
-            to={`/signup?next=${encodeURIComponent(`/courses/${course.slug}`)}`}
-            className={cn(buttonStyles('secondary'), 'mt-4 w-full')}
-          >
-            Create a free account
-          </Link>
-        )}
+        <EnrollAction course={course} />
         <h2 className="mt-6 text-sm font-semibold text-ink">This course includes</h2>
         <ul className="mt-3 space-y-2.5">
           {includes.map(({ icon: Icon, text }) => (

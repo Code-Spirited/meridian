@@ -60,3 +60,15 @@ export function requireRole(...roles: Role[]): RequestHandler {
     next();
   };
 }
+
+/**
+ * For pages anyone may see, where signed-in people get more (e.g. a free preview lesson for
+ * visitors, the full lesson for enrolled learners). If the browser sent a login that has
+ * expired, ask it to refresh first, so a learner is never mistaken for a visitor.
+ */
+export const optionalAuth: RequestHandler = (req, res, next) => {
+  if (!req.user && res.locals.accessTokenProblem) {
+    return next(new AppError(401, 'TOKEN_EXPIRED', 'Your session needs refreshing.'));
+  }
+  next();
+};

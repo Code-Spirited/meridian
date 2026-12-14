@@ -5,6 +5,7 @@ import { AppError } from '../../middleware/errors.js';
 import { Session } from '../../models/session.model.js';
 import { Token } from '../../models/token.model.js';
 import { User, type UserDocument } from '../../models/user.model.js';
+import { deleteLearningData } from '../learning/learning.service.js';
 
 /** Business rules for "my account": profile, password, devices, deleting the account. */
 
@@ -76,11 +77,15 @@ export async function endOtherSessions(userId: string, currentSessionId?: string
 
 /**
  * Deletes the account and everything that belongs only to it.
- * Later phases add their data here (enrollments, notes, …). Records that must be kept
+ * Learning data (enrollments, quiz attempts, notes, activity) goes too. Records that must be kept
  * for legal reasons, such as payment records, will be anonymized instead of deleted.
  */
 export async function deleteAccount(userId: string, password: string) {
   await assertPassword(userId, password, 'Your password is incorrect.');
-  await Promise.all([Session.deleteMany({ userId }), Token.deleteMany({ userId })]);
+  await Promise.all([
+    Session.deleteMany({ userId }),
+    Token.deleteMany({ userId }),
+    deleteLearningData(userId),
+  ]);
   await User.deleteOne({ _id: userId });
 }

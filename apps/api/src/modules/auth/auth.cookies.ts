@@ -1,7 +1,6 @@
 import type { CookieOptions, Response } from 'express';
 import { API_PREFIX } from '@meridian/shared';
 import { isProduction } from '../../config/env.js';
-import { ACCESS_TOKEN_TTL_SEC } from '../../lib/jwt.js';
 
 /**
  * The two login cookies.
@@ -19,10 +18,13 @@ const base: CookieOptions = { httpOnly: true, secure: isProduction, sameSite: 'l
 const refreshPath = `${API_PREFIX}/auth`;
 
 export function setAuthCookies(res: Response, accessToken: string, refreshToken: string): void {
+  // The access TOKEN expires after 15 minutes, but the browser keeps the COOKIE as long as the
+  // session. That way an expired token is still sent, the API recognizes "expired" (not
+  // "never signed in"), and the website quietly refreshes instead of showing a signed-out page.
   res.cookie(ACCESS_COOKIE, accessToken, {
     ...base,
     path: '/',
-    maxAge: ACCESS_TOKEN_TTL_SEC * 1000,
+    maxAge: REFRESH_TOKEN_TTL_MS,
   });
   res.cookie(REFRESH_COOKIE, refreshToken, {
     ...base,

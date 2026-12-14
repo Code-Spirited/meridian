@@ -11,6 +11,7 @@ import { requireSameOrigin } from './middleware/origin.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { catalogRouter } from './modules/catalog/catalog.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
+import { learningRouter } from './modules/learning/learning.routes.js';
 import { meRouter } from './modules/users/users.routes.js';
 
 /**
@@ -53,6 +54,7 @@ export function createApp() {
   // 6. Routes. Each area of the product gets its own router.
   app.use(`${API_PREFIX}/health`, healthRouter);
   app.use(`${API_PREFIX}/auth`, authRouter);
+  app.use(API_PREFIX, learningRouter); // before meRouter: it also serves /me/courses
   app.use(`${API_PREFIX}/me`, meRouter);
   app.use(API_PREFIX, catalogRouter);
 

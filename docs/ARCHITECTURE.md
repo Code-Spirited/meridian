@@ -787,7 +787,7 @@ completedAt, certificateId
 Unique: one enrollment per (user, course)
 ```
 
-**lessonProgress**: detail per lesson
+**lessonProgress**: detail per lesson (added in Phase 4 for video positions; in Phase 3, completion lives in the enrollment and quiz scores in `quizAttempts`)
 
 ```
 _id, userId, courseId, lessonId, positionSec (where to resume), secondsWatched, completedAt
@@ -1127,7 +1127,7 @@ We build in phases. Each phase ends with something that **works**, plus an expla
 | **0. Foundations**              | Project set-up, monorepo, TypeScript, code checks, design tokens, **light/dark mode with the one-click switch**, app shell, backend health check, database connection  | How a professional project is organized; Git; npm; environment variables; CSS variables |
 | **1. Accounts**                 | Sign up/in/out, sessions and devices, email verification, password reset, profile, roles, signed-in sidebar frame (✅ done)                                            | Authentication, cookies, hashing, forms and validation                                  |
 | **2. Catalog**                  | Categories, courses and lessons, home, explore with search and filters, course page, instructor page, starter content (✅ done)                                        | Database models, indexes, REST APIs, data fetching                                      |
-| **3. Learning**                 | Free enrollment, course player for articles and quizzes, progress, notes, My Learning, streaks                                                                         | Progress logic, server-checked quizzes, interface state                                 |
+| **3. Learning**                 | Free enrollment, course player for articles and quizzes, progress, notes, My Learning, streaks (✅ done)                                                               | Progress logic, server-checked quizzes, interface state                                 |
 | **4. Instructor Studio**        | Course builder, uploads (profile photos, videos, captions), video streaming in the player, "Become an instructor", quiz builder, submit for review, admin review queue | File uploads, streaming, permissions, complex forms                                     |
 | **5. Payments**                 | Stripe Checkout, webhooks, orders, purchases, refunds                                                                                                                  | Third-party integrations, webhooks, idempotency                                         |
 | **6. Community**                | Reviews, Q&A, notifications, wishlist                                                                                                                                  | Relationships between data, counters, optimistic updates                                |

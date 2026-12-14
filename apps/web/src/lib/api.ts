@@ -73,6 +73,8 @@ export async function apiRequest<T>(
       ...init,
       headers: {
         Accept: 'application/json',
+        // Lets the server count learning days in the learner's own calendar (streaks).
+        'X-Time-Zone': Intl.DateTimeFormat().resolvedOptions().timeZone,
         ...(json !== undefined ? { 'Content-Type': 'application/json' } : {}),
         ...headers,
       },
@@ -113,8 +115,12 @@ export async function apiRequest<T>(
       'Your session has ended. Please sign in again.',
     );
   }
-  // The API says nobody is signed in: make sure the website agrees.
-  if (error.code === 'UNAUTHENTICATED') sessionExpiredListeners.forEach((listener) => listener());
+  // The API says nobody is signed in. Maybe the login cookie was lost: try one quiet refresh
+  // before concluding the person is signed out.
+  if (error.code === 'UNAUTHENTICATED') {
+    if (canRetry && (await refreshSession())) return apiRequest<T>(path, options, false);
+    sessionExpiredListeners.forEach((listener) => listener());
+  }
   throw error;
 }
 

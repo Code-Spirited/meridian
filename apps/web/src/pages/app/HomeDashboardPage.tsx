@@ -1,9 +1,11 @@
-import { Check, Compass, MailWarning } from 'lucide-react';
+import { Check, Compass, Flame, MailWarning } from 'lucide-react';
 import { Link } from 'react-router';
 import { buttonStyles } from '../../components/ui/button';
 import { useMe } from '../../features/auth/auth.api';
 import { ResendVerificationButton } from '../../features/auth/ResendVerificationButton';
 import { NewCourses } from '../../features/catalog/NewCourses';
+import { ContinueCard } from '../../features/learning/ContinueCard';
+import { useLearningStats, useMyCourses } from '../../features/learning/learning.api';
 import { cn } from '../../lib/cn';
 import { usePageTitle } from '../../lib/usePageTitle';
 
@@ -22,6 +24,9 @@ function greeting(date = new Date()): string {
 export function HomeDashboardPage() {
   usePageTitle('Home');
   const { data: user } = useMe();
+  const { data: myCourses } = useMyCourses(Boolean(user));
+  const { data: stats } = useLearningStats(Boolean(user));
+  const current = myCourses?.find((c) => c.enrollment.percent < 100);
   if (!user) return null;
 
   const firstName = user.name.split(/\s+/)[0];
@@ -51,7 +56,13 @@ export function HomeDashboardPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-8 px-5 py-10 sm:px-8 sm:py-12">
-      <header>
+      <header className="relative">
+        {stats && stats.streakDays > 0 && (
+          <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1 text-[13px] font-semibold text-ink shadow-card sm:absolute sm:top-1 sm:right-0 sm:mb-0">
+            <Flame className="size-4 text-ember" aria-hidden />
+            {stats.streakDays}-day streak
+          </p>
+        )}
         <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
           {greeting()}, {firstName}
         </h1>
@@ -156,26 +167,30 @@ export function HomeDashboardPage() {
           </section>
         )}
 
-        <section className="relative flex flex-col overflow-hidden rounded-card bg-linear-to-br from-feature-from to-feature-to p-6 text-white shadow-float sm:p-8">
-          <div
-            aria-hidden
-            className="absolute -top-16 -right-16 size-56 rounded-full bg-accent/25 blur-3xl"
-          />
-          <div className="relative flex flex-1 flex-col">
-            <Compass className="size-6 text-accent" aria-hidden />
-            <h2 className="mt-4 text-xl font-bold tracking-tight">Start with a free course</h2>
-            <p className="mt-2 text-[15px] leading-relaxed text-white/75">
-              Short lessons and quizzes that explain every answer. Pick one that fits where you are
-              today.
-            </p>
-            <Link
-              to="/explore"
-              className={cn(buttonStyles('primary'), 'mt-6 self-start lg:mt-auto')}
-            >
-              Explore courses
-            </Link>
-          </div>
-        </section>
+        {current ? (
+          <ContinueCard item={current} />
+        ) : (
+          <section className="relative flex flex-col overflow-hidden rounded-card bg-linear-to-br from-feature-from to-feature-to p-6 text-white shadow-float sm:p-8">
+            <div
+              aria-hidden
+              className="absolute -top-16 -right-16 size-56 rounded-full bg-accent/25 blur-3xl"
+            />
+            <div className="relative flex flex-1 flex-col">
+              <Compass className="size-6 text-accent" aria-hidden />
+              <h2 className="mt-4 text-xl font-bold tracking-tight">Start with a free course</h2>
+              <p className="mt-2 text-[15px] leading-relaxed text-white/75">
+                Short lessons and quizzes that explain every answer. Pick one that fits where you
+                are today.
+              </p>
+              <Link
+                to="/explore"
+                className={cn(buttonStyles('primary'), 'mt-6 self-start lg:mt-auto')}
+              >
+                Explore courses
+              </Link>
+            </div>
+          </section>
+        )}
       </div>
 
       <section aria-labelledby="new-courses-title" className="pt-4">

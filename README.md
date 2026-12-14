@@ -7,13 +7,14 @@ A calm, premium online learning platform, built with MongoDB, Express, React and
 
 ## Status
 
-| Phase                                                                                        | State                             |
-| -------------------------------------------------------------------------------------------- | --------------------------------- |
-| 0. Foundations: project set-up, design system, light/dark mode, API health check             | ✅ Done                           |
-| 1. Accounts: sign-up/in, sessions and devices, email links, password reset, profile, sidebar | ✅ Done                           |
-| 2. Catalog: Explore with search and filters, course and instructor pages, 3 starter courses  | ✅ Done                           |
-| 3. Learning (enrollment, course player, progress)                                            | Next                              |
-| 4–9                                                                                          | Planned (see ARCHITECTURE.md §18) |
+| Phase                                                                                                  | State                             |
+| ------------------------------------------------------------------------------------------------------ | --------------------------------- |
+| 0. Foundations: project set-up, design system, light/dark mode, API health check                       | ✅ Done                           |
+| 1. Accounts: sign-up/in, sessions and devices, email links, password reset, profile, sidebar           | ✅ Done                           |
+| 2. Catalog: Explore with search and filters, course and instructor pages, 3 starter courses            | ✅ Done                           |
+| 3. Learning: free enrollment, lesson player (articles, quizzes), progress, notes, streaks, My Learning | ✅ Done                           |
+| 4. Instructor Studio (course builder, uploads, video)                                                  | Next                              |
+| 5–9                                                                                                    | Planned (see ARCHITECTURE.md §18) |
 
 ## Requirements
 

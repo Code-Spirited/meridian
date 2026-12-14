@@ -28,7 +28,7 @@ import { User } from '../../models/user.model.js';
 
 const PUBLISHED = 'published';
 
-interface PopulatedCourse extends Omit<CourseFields, 'instructorId' | 'categoryId'> {
+export interface PopulatedCourse extends Omit<CourseFields, 'instructorId' | 'categoryId'> {
   _id: Types.ObjectId;
   instructorId: {
     _id: Types.ObjectId;
@@ -41,12 +41,12 @@ interface PopulatedCourse extends Omit<CourseFields, 'instructorId' | 'categoryI
   updatedAt: Date;
 }
 
-const populate = [
+export const populate = [
   { path: 'instructorId', select: 'name headline bio avatarUrl' },
   { path: 'categoryId', select: 'slug name color' },
 ];
 
-function toSummary(course: PopulatedCourse): CourseSummary {
+export function toSummary(course: PopulatedCourse): CourseSummary {
   const stats = course.stats;
   return {
     id: course._id.toString(),

@@ -15,6 +15,9 @@ import { CategoryPage } from '../pages/catalog/CategoryPage';
 import { CoursePage } from '../pages/catalog/CoursePage';
 import { ExplorePage } from '../pages/catalog/ExplorePage';
 import { InstructorPage } from '../pages/catalog/InstructorPage';
+import { MyLearningPage } from '../pages/learn/MyLearningPage';
+import { PlayerPage } from '../pages/learn/PlayerPage';
+import { ResumePage } from '../pages/learn/ResumePage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { RootRoute } from '../pages/RootRoute';
 import { RouteErrorPage } from '../pages/RouteErrorPage';
@@ -71,6 +74,10 @@ export const router = createBrowserRouter([
         ],
       },
 
+      // The course player: its own focused, full-screen layout. Visitors can open free previews.
+      { path: 'learn/:slug', element: <ResumePage /> },
+      { path: 'learn/:slug/:lessonId', element: <PlayerPage /> },
+
       // Signed-in frame: sidebar
       {
         element: <RequireAuth />,
@@ -79,6 +86,7 @@ export const router = createBrowserRouter([
             element: <AppLayout />,
             children: [
               { path: 'home', element: <HomeDashboardPage /> },
+              { path: 'learn', element: <MyLearningPage /> },
               {
                 path: 'settings',
                 element: <SettingsLayout />,

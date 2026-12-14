@@ -1,5 +1,6 @@
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import {
+  BookOpen,
   Compass,
   Home,
   LogOut,
@@ -33,6 +34,7 @@ interface NavItem {
 const navItems: NavItem[] = [
   { to: '/home', label: 'Home', icon: Home, end: true },
   { to: '/explore', label: 'Explore', icon: Compass },
+  { to: '/learn', label: 'My Learning', icon: BookOpen, end: true },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
