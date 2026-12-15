@@ -20,6 +20,7 @@ import { CourseCompleteDialog } from '../../features/learning/player/CourseCompl
 import { CurriculumNav } from '../../features/learning/player/CurriculumNav';
 import { NotesPanel } from '../../features/learning/player/NotesPanel';
 import { QuestionsPanel } from '../../features/community/QuestionsPanel';
+import { TutorPanel } from '../../features/tutor/TutorPanel';
 import { QuizLesson } from '../../features/learning/player/QuizLesson';
 import { VideoLesson } from '../../features/learning/player/VideoLesson';
 import { ThemeToggle } from '../../features/theme/ThemeToggle';
@@ -101,6 +102,7 @@ function PlayerBody({
   outline: PlayerOutlineResponse;
 }) {
   const navigate = useNavigate();
+  const { data: user } = useMe();
   const lessonQuery = useLesson(slug, lessonId);
   const complete = useCompleteLesson(slug);
   const visit = useMarkVisited(slug);
@@ -359,6 +361,26 @@ function PlayerBody({
               )}
             </nav>
 
+            {data && user && (
+              <TutorPanel
+                key={lessonId}
+                slug={slug}
+                lessonId={lessonId}
+                lessonType={data.lesson.type}
+              />
+            )}
+            {data && !user && (
+              <p className="rounded-card bg-surface px-6 py-5 text-sm text-muted shadow-card">
+                Stuck on something?{' '}
+                <Link
+                  to={`/login?next=${encodeURIComponent(`/learn/${slug}/${lessonId}`)}`}
+                  className="font-semibold text-ink underline underline-offset-2"
+                >
+                  Sign in
+                </Link>{' '}
+                to ask the AI tutor about this lesson.
+              </p>
+            )}
             {data?.access === 'enrolled' && <NotesPanel slug={slug} lessonId={lessonId} />}
             {(data?.access === 'enrolled' || data?.access === 'staff') && (
               <QuestionsPanel slug={slug} lessonId={lessonId} />

@@ -22,6 +22,10 @@ if (process.env.NODE_ENV !== 'test' && existsSync(rootEnvFile)) {
 const optional = <T extends z.ZodType>(schema: T) =>
   z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
 
+/** A text setting where an empty value means "use the default". */
+const withDefault = (value: string) =>
+  z.preprocess((v) => (v === '' ? undefined : v), z.string().default(value));
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   /**
@@ -45,6 +49,13 @@ const envSchema = z.object({
   RAZORPAY_KEY_SECRET: optional(z.string().min(10)),
   /** Optional: secret for Razorpay webhooks (needs a public address, so mainly in production). */
   RAZORPAY_WEBHOOK_SECRET: optional(z.string().min(6)),
+  /** AI tutor: Google Gemini key (tried first). Empty = Gemini not used. */
+  GEMINI_API_KEY: optional(z.string().min(20)),
+  /** AI tutor: Groq key (the backup). With neither key, the tutor is switched off. */
+  GROQ_API_KEY: optional(z.string().min(20)),
+  /** Which models to use. Settings, so a retired model can be replaced without code changes. */
+  GEMINI_MODEL: withDefault('gemini-3.1-flash-lite'),
+  GROQ_MODEL: withDefault('openai/gpt-oss-120b'),
   MAIL_FROM: z.string().default('Meridian <no-reply@meridian.local>'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
@@ -80,3 +91,4 @@ export const env = {
 export const isProduction = env.NODE_ENV === 'production';
 /** Payments work when both Razorpay keys are present. */
 export const paymentsEnabled = Boolean(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET);
+export const tutorEnabled = Boolean(env.GEMINI_API_KEY || env.GROQ_API_KEY);

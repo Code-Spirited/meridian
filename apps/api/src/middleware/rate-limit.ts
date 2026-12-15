@@ -65,3 +65,11 @@ export const postingLimiter = limiter({
   message: 'You’re posting very quickly. Please wait a few minutes and try again.',
   key: (req) => (req.user?.id as string | undefined) ?? 'visitor',
 });
+
+/** The AI tutor: a burst limit on top of the daily limit (stops scripts from draining it). */
+export const tutorLimiter = limiter({
+  windowMinutes: 1,
+  limit: 8,
+  message: 'You’re asking very quickly. Please wait a moment and try again.',
+  key: (req) => (req.user?.id as string | undefined) ?? 'visitor',
+});

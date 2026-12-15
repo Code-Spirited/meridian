@@ -16,7 +16,8 @@ A calm, premium online learning platform, built with MongoDB, Express, React and
 | 4. Instructor Studio: course builder, article/quiz/video editors, uploads, admin review                | ✅ Done                            |
 | 5. Payments: Razorpay checkout, verified payments, purchases, refunds                                  | ✅ Built (connect Razorpay to use) |
 | 6. Community: reviews and ratings, wishlist, lesson Q&A, notifications, instructor questions inbox     | ✅ Done                            |
-| 7–9                                                                                                    | Planned (see ARCHITECTURE.md §18)  |
+| 7. AI tutor: lesson-grounded answers that stream in, Gemini with Groq backup, daily limits             | ✅ Done (needs AI keys in `.env`)  |
+| 8–9                                                                                                    | Planned (see ARCHITECTURE.md §18)  |
 
 ## Requirements
 

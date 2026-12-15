@@ -54,6 +54,19 @@ export function refreshSession(): Promise<boolean> {
   return refreshInFlight;
 }
 
+/** Turns an error answer from the API into an ApiRequestError with a human message. */
+function toApiError(status: number, body: unknown): ApiRequestError {
+  const parsed = apiErrorSchema.safeParse(body);
+  return parsed.success
+    ? new ApiRequestError(
+        status,
+        parsed.data.error.code,
+        parsed.data.error.message,
+        Array.isArray(parsed.data.error.details) ? (parsed.data.error.details as FieldIssue[]) : [],
+      )
+    : new ApiRequestError(status, 'UNKNOWN_ERROR', 'Something went wrong. Please try again.');
+}
+
 // ─── The request function ────────────────────────────────────────────────────
 interface RequestOptions extends Omit<RequestInit, 'body'> {
   /** Any value: sent as JSON. */
@@ -92,19 +105,7 @@ export async function apiRequest<T>(
   const body: unknown = await response.json().catch(() => null);
   if (response.ok) return body as T;
 
-  const parsed = apiErrorSchema.safeParse(body);
-  const error = parsed.success
-    ? new ApiRequestError(
-        response.status,
-        parsed.data.error.code,
-        parsed.data.error.message,
-        Array.isArray(parsed.data.error.details) ? (parsed.data.error.details as FieldIssue[]) : [],
-      )
-    : new ApiRequestError(
-        response.status,
-        'UNKNOWN_ERROR',
-        'Something went wrong. Please try again.',
-      );
+  const error = toApiError(response.status, body);
 
   if (error.code === 'TOKEN_EXPIRED') {
     if (canRetry && (await refreshSession())) return apiRequest<T>(path, options, false);
@@ -131,3 +132,42 @@ export const api = {
   patch: <T>(path: string, json?: unknown) => apiRequest<T>(path, { method: 'PATCH', json }),
   delete: <T>(path: string, json?: unknown) => apiRequest<T>(path, { method: 'DELETE', json }),
 };
+
+/**
+ * For answers that arrive piece by piece (the AI tutor). Same cookies, errors and token
+ * refresh as `apiRequest`, but it returns the open response so the caller can read it as it
+ * streams in. `signal` lets the caller stop it ("Stop" button, or leaving the page).
+ */
+export async function apiStream(
+  path: string,
+  json: unknown,
+  signal: AbortSignal,
+  canRetry = true,
+): Promise<Response> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_PREFIX}${path}`, {
+      method: 'POST',
+      credentials: 'include',
+      signal,
+      headers: {
+        Accept: 'application/x-ndjson, application/json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(json),
+    });
+  } catch (err) {
+    if (signal.aborted) throw err;
+    throw new ApiRequestError(
+      0,
+      'NETWORK_ERROR',
+      'Could not reach Meridian. Check your connection and try again.',
+    );
+  }
+  if (response.ok) return response;
+  const error = toApiError(response.status, await response.json().catch(() => null));
+  if ((error.code === 'TOKEN_EXPIRED' || error.code === 'UNAUTHENTICATED') && canRetry) {
+    if (await refreshSession()) return apiStream(path, json, signal, false);
+  }
+  throw error;
+}
