@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation, useSearchParams } from 'react-router';
 import { FullPageLoader } from '../../components/ui/loader';
+import { NotFoundPage } from '../../pages/NotFoundPage';
 import { useMe } from './auth.api';
 
 /**
@@ -32,5 +33,13 @@ export function GuestOnly() {
   const [params] = useSearchParams();
   if (isPending) return <FullPageLoader />;
   if (user) return <Navigate to={safeNext(params.get('next'))} replace />;
+  return <Outlet />;
+}
+
+/** Pages for certain roles only (Studio: instructors; Admin: admins). Others see "not found". */
+export function RequireRole({ roles }: { roles: ('instructor' | 'admin')[] }) {
+  const { data: user } = useMe();
+  if (!user) return null;
+  if (!roles.some((role) => user.roles.includes(role))) return <NotFoundPage />;
   return <Outlet />;
 }

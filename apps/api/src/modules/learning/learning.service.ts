@@ -1,5 +1,6 @@
 import { isValidObjectId, trusted, type Types } from 'mongoose';
 import type {
+  CategoryColor,
   CompleteLessonResponse,
   EnrollmentInfo,
   LearningStats,
@@ -13,18 +14,17 @@ import type {
 } from '@meridian/shared';
 import { computeStreaks, dayKey } from '../../lib/time-zone.js';
 import { AppError } from '../../middleware/errors.js';
+import { Category } from '../../models/category.model.js';
 import { Course } from '../../models/course.model.js';
 import { Enrollment, type EnrollmentDocument } from '../../models/enrollment.model.js';
 import { LearningDay } from '../../models/learning-day.model.js';
+import { LessonProgress } from '../../models/lesson-progress.model.js';
 import { Lesson } from '../../models/lesson.model.js';
 import { Note } from '../../models/note.model.js';
 import { QuizAttempt } from '../../models/quiz-attempt.model.js';
-import {
-  getCourseBySlug,
-  populate,
-  toSummary,
-  type PopulatedCourse,
-} from '../catalog/catalog.service.js';
+import { User, type UserDocument } from '../../models/user.model.js';
+import { resolveKey } from '../../lib/storage.js';
+import { populate, toSummary, type PopulatedCourse } from '../catalog/catalog.service.js';
 
 /**
  * The rules of learning: who may open which lesson, how progress is counted, how quizzes are
@@ -104,52 +104,122 @@ export async function enroll(userId: string, slug: string): Promise<EnrollmentIn
 
 // ─── The player ──────────────────────────────────────────────────────────────
 
+/**
+ * Finds a course that this viewer may open in the player: any published course, or, for
+ * its own instructor and for admins, a course that isn't published yet (to check it).
+ */
+async function loadViewableCourse(slug: string, user?: UserDocument) {
+  const course = await Course.findOne({ slug });
+  const staff = Boolean(
+    user && course && (course.instructorId.equals(user._id) || user.roles.includes('admin')),
+  );
+  if (!course || (course.status !== 'published' && !staff)) {
+    throw new AppError(404, 'COURSE_NOT_FOUND', 'This course doesn’t exist or isn’t available.');
+  }
+  return { course, staff };
+}
+
 export async function getPlayerOutline(
   slug: string,
-  userId?: string,
+  user?: UserDocument,
 ): Promise<PlayerOutlineResponse> {
-  const detail = await getCourseBySlug(slug); // published only; outline without content
-  const enrollment = userId
-    ? await Enrollment.findOne({ userId, courseId: detail.id, status: 'active' })
-    : null;
+  const { course, staff } = await loadViewableCourse(slug, user);
+  const [lessons, category, instructor, enrollment] = await Promise.all([
+    Lesson.find(
+      { courseId: course._id },
+      { title: 1, type: 1, durationSec: 1, isPreview: 1 },
+    ).lean(),
+    Category.findById(course.categoryId).lean(),
+    User.findById(course.instructorId, { name: 1 }).lean(),
+    user ? Enrollment.findOne({ userId: user._id, courseId: course._id, status: 'active' }) : null,
+  ]);
+  const byId = new Map(lessons.map((l) => [l._id.toString(), l]));
+  const sections = course.sections.map((section) => {
+    const sectionLessons = section.lessonIds
+      .map((id) => byId.get(id.toString()))
+      .filter((l) => l !== undefined)
+      .map((l) => ({
+        id: l._id.toString(),
+        title: l.title,
+        type: l.type as LessonType,
+        durationSec: l.durationSec,
+        isPreview: l.isPreview,
+      }));
+    return {
+      id: (section as unknown as { _id: Types.ObjectId })._id.toString(),
+      title: section.title,
+      durationSec: sectionLessons.reduce((sum, l) => sum + l.durationSec, 0),
+      lessons: sectionLessons,
+    };
+  });
   return {
     course: {
-      id: detail.id,
-      slug: detail.slug,
-      title: detail.title,
-      category: detail.category,
-      instructorName: detail.instructor.name,
-      lessonCount: detail.lessonCount,
-      sections: detail.sections,
+      id: course.id as string,
+      slug: course.slug,
+      title: course.title,
+      category: {
+        slug: category?.slug ?? '',
+        name: category?.name ?? '',
+        color: (category?.color ?? 'slate') as CategoryColor,
+      },
+      instructorName: instructor?.name ?? '',
+      lessonCount: sections.reduce((n, s) => n + s.lessons.length, 0),
+      sections,
     },
     enrollment: enrollment ? toEnrollmentInfo(enrollment) : null,
+    isStaff: staff,
+    status: course.status as PlayerOutlineResponse['status'],
   };
 }
 
-async function loadLessonInCourse(slug: string, lessonId: string, withAnswers = false) {
+async function loadLessonInCourse(
+  slug: string,
+  lessonId: string,
+  withAnswers = false,
+  user?: UserDocument,
+) {
   if (!isValidObjectId(lessonId)) throw notFoundLesson();
-  const course = await loadPublishedCourse(slug);
+  const { course, staff } = await loadViewableCourse(slug, user);
   // The lesson must belong to THIS course and be part of its curriculum.
   if (!orderedLessonIds(course).includes(lessonId)) throw notFoundLesson();
   const query = Lesson.findOne({ _id: lessonId, courseId: course._id });
   if (withAnswers) query.select('+quiz.questions.correctOptionIds');
   const lesson = await query;
   if (!lesson) throw notFoundLesson();
-  return { course, lesson };
+  return { course, lesson, staff };
+}
+
+/** Decides how this viewer may see this lesson, or refuses. */
+async function accessFor(
+  user: UserDocument | undefined,
+  course: { _id: Types.ObjectId },
+  lesson: { isPreview: boolean },
+  staff: boolean,
+) {
+  const enrollment = await findActiveEnrollment(user?.id as string | undefined, course._id);
+  if (enrollment) return { access: 'enrolled' as const, enrollment };
+  if (staff) return { access: 'staff' as const, enrollment: null };
+  if (lesson.isPreview) return { access: 'preview' as const, enrollment: null };
+  throw notEnrolled();
 }
 
 export async function getLesson(
   slug: string,
   lessonId: string,
-  userId?: string,
+  user?: UserDocument,
 ): Promise<PlayerLessonResponse> {
-  const { course, lesson } = await loadLessonInCourse(slug, lessonId);
-  const enrollment = await findActiveEnrollment(userId, course._id);
-  if (!enrollment && !lesson.isPreview) throw notEnrolled();
+  const { course, lesson, staff } = await loadLessonInCourse(slug, lessonId, false, user);
+  const { access, enrollment } = await accessFor(user, course, lesson, staff);
+  const userId = user?.id as string | undefined;
 
-  const best = enrollment
-    ? await QuizAttempt.findOne({ userId, lessonId: lesson._id }).sort({ scorePercent: -1 }).lean()
-    : null;
+  const [best, position] = enrollment
+    ? await Promise.all([
+        QuizAttempt.findOne({ userId, lessonId: lesson._id }).sort({ scorePercent: -1 }).lean(),
+        lesson.type === 'video'
+          ? LessonProgress.findOne({ userId, lessonId: lesson._id }).lean()
+          : null,
+      ])
+    : [null, null];
 
   return {
     lesson: {
@@ -171,11 +241,72 @@ export async function getLesson(
               })),
             }
           : null,
+      video:
+        lesson.type === 'video'
+          ? {
+              available: Boolean(lesson.video?.fileKey),
+              captions: (lesson.video?.captions ?? []).map((c, index) => ({
+                index,
+                language: c.language ?? '',
+                label: c.label ?? '',
+              })),
+              transcript: lesson.video?.transcript ?? '',
+            }
+          : null,
     },
-    access: enrollment ? 'enrolled' : 'preview',
+    access,
     completed: Boolean(enrollment?.completedLessonIds.some((id) => id.toString() === lessonId)),
     bestScore: best?.scorePercent ?? null,
+    positionSec: position?.positionSec ?? null,
   };
+}
+
+/** The video file for a lesson, after the same access check as the lesson itself. */
+export async function getVideoPath(
+  slug: string,
+  lessonId: string,
+  user?: UserDocument,
+): Promise<string> {
+  const { course, lesson, staff } = await loadLessonInCourse(slug, lessonId, false, user);
+  await accessFor(user, course, lesson, staff);
+  if (!lesson.video?.fileKey)
+    throw new AppError(404, 'VIDEO_NOT_FOUND', 'This lesson has no video yet.');
+  return resolveKey('private', lesson.video.fileKey);
+}
+
+export async function getCaptionPath(
+  slug: string,
+  lessonId: string,
+  index: number,
+  user?: UserDocument,
+): Promise<string> {
+  const { course, lesson, staff } = await loadLessonInCourse(slug, lessonId, false, user);
+  await accessFor(user, course, lesson, staff);
+  const caption = lesson.video?.captions?.[index];
+  if (!caption?.fileKey)
+    throw new AppError(404, 'CAPTION_NOT_FOUND', 'These captions don’t exist.');
+  return resolveKey('private', caption.fileKey);
+}
+
+/** Saves where a learner is in a video (called every few seconds while watching). */
+export async function saveVideoPosition(
+  userId: string,
+  slug: string,
+  lessonId: string,
+  positionSec: number,
+) {
+  const { course, lesson } = await loadLessonInCourse(slug, lessonId);
+  if (!(await findActiveEnrollment(userId, course._id))) throw notEnrolled();
+  await LessonProgress.updateOne(
+    { userId, lessonId: lesson._id },
+    {
+      $set: {
+        positionSec: Math.min(positionSec, lesson.durationSec || positionSec),
+        courseId: course._id,
+      },
+    },
+    { upsert: true },
+  );
 }
 
 /** Remembers the lesson the learner opened last, for "Continue where you left off". */
@@ -245,17 +376,18 @@ export async function completeLesson(
  * after an attempt, together with an explanation for every question.
  */
 export async function submitQuiz(
-  userId: string | undefined,
+  user: UserDocument | undefined,
   timeZone: string,
   slug: string,
   lessonId: string,
   submission: QuizSubmission,
 ): Promise<QuizResult> {
-  const { course, lesson } = await loadLessonInCourse(slug, lessonId, true);
+  const { course, lesson, staff } = await loadLessonInCourse(slug, lessonId, true, user);
   if (lesson.type !== 'quiz' || !lesson.quiz)
     throw new AppError(400, 'NOT_A_QUIZ', 'This lesson is not a quiz.');
-  const enrollment = await findActiveEnrollment(userId, course._id);
-  if (!enrollment && !lesson.isPreview) throw notEnrolled();
+  // Enrolled learners' attempts are saved; previews and staff checks are graded but not saved.
+  const { enrollment } = await accessFor(user, course, lesson, staff);
+  const userId = user?.id as string | undefined;
 
   const answersByQuestion = new Map(
     submission.answers.map((a) => [a.questionId, new Set(a.optionIds)]),
@@ -460,5 +592,6 @@ export async function deleteLearningData(userId: string): Promise<void> {
     QuizAttempt.deleteMany({ userId }),
     Note.deleteMany({ userId }),
     LearningDay.deleteMany({ userId }),
+    LessonProgress.deleteMany({ userId }),
   ]);
 }

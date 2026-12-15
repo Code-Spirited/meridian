@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { updateProfileSchema, type UpdateProfileInput } from '@meridian/shared';
 import { FormAlert, TextAreaField, TextField } from '../../components/form/fields';
 import { applyServerErrors } from '../../components/form/server-errors';
-import { Avatar } from '../../components/ui/avatar';
+import { AvatarPicker } from '../../features/account/AvatarPicker';
 import { Button } from '../../components/ui/button';
 import { Spinner } from '../../components/ui/loader';
 import { useUpdateProfile } from '../../features/account/account.api';
@@ -47,7 +47,7 @@ export function ProfileSettingsPage() {
         description="This is how instructors and other learners will see you."
       >
         <div className="mb-8 flex items-center gap-4">
-          <Avatar name={liveName || user.name} size="lg" />
+          <AvatarPicker name={liveName || user.name} imageUrl={user.avatarUrl} />
           <div className="min-w-0">
             <p className="truncate font-semibold text-ink">{user.email}</p>
             <p className="mt-0.5 inline-flex items-center gap-1.5 text-[13px] font-medium">

@@ -20,6 +20,7 @@ import { CourseCompleteDialog } from '../../features/learning/player/CourseCompl
 import { CurriculumNav } from '../../features/learning/player/CurriculumNav';
 import { NotesPanel } from '../../features/learning/player/NotesPanel';
 import { QuizLesson } from '../../features/learning/player/QuizLesson';
+import { VideoLesson } from '../../features/learning/player/VideoLesson';
 import { ThemeToggle } from '../../features/theme/ThemeToggle';
 import { ApiRequestError } from '../../lib/api';
 import { cn } from '../../lib/cn';
@@ -150,6 +151,7 @@ function PlayerBody({
       enrollment={enrollment}
       currentLessonId={lessonId}
       onNavigate={onNavigate}
+      isStaff={outline.isStaff}
     />
   );
 
@@ -225,6 +227,17 @@ function PlayerBody({
             {data?.access === 'preview' && (
               <EnrollPrompt slug={slug} title={course.title} reason="preview" />
             )}
+            {outline.isStaff && !enrollment && (
+              <p
+                className="rounded-card border border-line bg-surface-2 px-5 py-4 text-[15px] text-ink"
+                role="note"
+              >
+                <span className="font-semibold">
+                  Instructor preview{outline.status !== 'published' ? ' (not published yet)' : ''}.
+                </span>{' '}
+                You can open every lesson. Nothing you do here is saved as progress.
+              </p>
+            )}
 
             {locked ? (
               <EnrollPrompt slug={slug} title={course.title} reason="locked" />
@@ -295,6 +308,20 @@ function PlayerBody({
                 bestScore={data.bestScore}
                 isPreview={data.access === 'preview'}
                 onResult={(r) => r.courseJustCompleted && setFinishedOpen(true)}
+              />
+            ) : data.lesson.type === 'video' ? (
+              <VideoLesson
+                key={lessonId}
+                slug={slug}
+                data={data}
+                onWatched={() =>
+                  complete.mutate(lessonId, {
+                    onSuccess: (r) => {
+                      toast.success('Lesson complete');
+                      if (r.courseJustCompleted) setFinishedOpen(true);
+                    },
+                  })
+                }
               />
             ) : (
               <p className="text-muted">This type of lesson isn’t available yet.</p>

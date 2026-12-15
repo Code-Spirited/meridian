@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import { noteSchema, quizSubmissionSchema } from '@meridian/shared';
+import { noteSchema, quizSubmissionSchema, videoPositionSchema } from '@meridian/shared';
+import { z } from 'zod';
 import { readTimeZone } from '../../lib/time-zone.js';
 import { optionalAuth, requireAuth } from '../../middleware/auth.js';
 import { validateBody } from '../../middleware/validate.js';
@@ -20,18 +21,12 @@ learningRouter.post('/courses/:slug/enroll', requireAuth, async (req, res) => {
 });
 
 learningRouter.get('/learn/:slug', optionalAuth, async (req, res) => {
-  res.json(
-    await learning.getPlayerOutline(slugOf(req.params.slug), req.user?.id as string | undefined),
-  );
+  res.json(await learning.getPlayerOutline(slugOf(req.params.slug), req.user));
 });
 
 learningRouter.get('/learn/:slug/lessons/:lessonId', optionalAuth, async (req, res) => {
   res.json(
-    await learning.getLesson(
-      slugOf(req.params.slug),
-      String(req.params.lessonId),
-      req.user?.id as string | undefined,
-    ),
+    await learning.getLesson(slugOf(req.params.slug), String(req.params.lessonId), req.user),
   );
 });
 
@@ -62,7 +57,7 @@ learningRouter.post(
   async (req, res) => {
     res.json(
       await learning.submitQuiz(
-        req.user?.id as string | undefined,
+        req.user,
         res.locals.timeZone,
         slugOf(req.params.slug),
         String(req.params.lessonId),
@@ -115,3 +110,54 @@ learningRouter.get('/me/courses', requireAuth, async (req, res) => {
 learningRouter.get('/me/learning-stats', requireAuth, async (req, res) => {
   res.json({ stats: await learning.getLearningStats(req.user!.id as string, res.locals.timeZone) });
 });
+
+/**
+ * The video itself. `sendFile` supports "range requests": the browser asks for one piece at a
+ * time ("bytes 5,000,000–6,000,000"), so learners can jump anywhere without downloading the
+ * whole file. Every piece passes the same access check as the lesson.
+ */
+learningRouter.get('/learn/:slug/lessons/:lessonId/video', optionalAuth, async (req, res, next) => {
+  const path = await learning.getVideoPath(
+    slugOf(req.params.slug),
+    String(req.params.lessonId),
+    req.user,
+  );
+  res.setHeader('Cache-Control', 'private, max-age=3600');
+  res.sendFile(path, (err) => {
+    if (err && !res.headersSent) next(err);
+  });
+});
+
+learningRouter.get(
+  '/learn/:slug/lessons/:lessonId/captions/:index',
+  optionalAuth,
+  async (req, res, next) => {
+    const index = z.coerce.number().int().min(0).parse(req.params.index);
+    const path = await learning.getCaptionPath(
+      slugOf(req.params.slug),
+      String(req.params.lessonId),
+      index,
+      req.user,
+    );
+    res.setHeader('Cache-Control', 'private, max-age=3600');
+    res.type('text/vtt');
+    res.sendFile(path, (err) => {
+      if (err && !res.headersSent) next(err);
+    });
+  },
+);
+
+learningRouter.put(
+  '/learn/:slug/lessons/:lessonId/position',
+  requireAuth,
+  validateBody(videoPositionSchema),
+  async (req, res) => {
+    await learning.saveVideoPosition(
+      req.user!.id as string,
+      slugOf(req.params.slug),
+      String(req.params.lessonId),
+      req.body.positionSec,
+    );
+    res.status(204).end();
+  },
+);

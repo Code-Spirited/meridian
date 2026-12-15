@@ -17,7 +17,12 @@ export function InstructorPage() {
   return (
     <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14">
       <header className="flex flex-col gap-6 sm:flex-row sm:items-center">
-        <Avatar name={instructor.name} size="lg" className="size-20 text-2xl" />
+        <Avatar
+          name={instructor.name}
+          imageUrl={instructor.avatarUrl}
+          size="lg"
+          className="size-20 text-2xl"
+        />
         <div>
           <p className="text-sm font-semibold text-accent-text">Instructor</p>
           <h1 className="mt-1 text-3xl font-bold tracking-tight text-ink sm:text-4xl">

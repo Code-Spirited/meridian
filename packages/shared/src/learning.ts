@@ -25,6 +25,9 @@ export interface PlayerCourse {
 export interface PlayerOutlineResponse {
   course: PlayerCourse;
   enrollment: EnrollmentInfo | null;
+  /** True when the viewer is the instructor or an admin (they can open every lesson). */
+  isStaff: boolean;
+  status: 'draft' | 'in_review' | 'published' | 'rejected' | 'archived';
 }
 
 export interface QuizQuestionView {
@@ -43,15 +46,28 @@ export interface PlayerLesson {
   isPreview: boolean;
   article: { body: string } | null;
   quiz: { passPercent: number; questions: QuizQuestionView[] } | null;
+  /** Video lessons: the stream and caption addresses are built from the lesson id. */
+  video: {
+    available: boolean;
+    captions: { index: number; language: string; label: string }[];
+    transcript: string;
+  } | null;
 }
 
 export interface PlayerLessonResponse {
   lesson: PlayerLesson;
-  /** "enrolled": full access, progress is saved. "preview": free preview, nothing is saved. */
-  access: 'enrolled' | 'preview';
+  /**
+   * "enrolled": full access, progress is saved. "preview": a free preview, nothing is saved.
+   * "staff": the course's instructor or an admin checking it (even before it's published).
+   */
+  access: 'enrolled' | 'preview' | 'staff';
   completed: boolean;
   bestScore: number | null;
+  /** Where to resume a video, in seconds. */
+  positionSec: number | null;
 }
+
+export const videoPositionSchema = z.object({ positionSec: z.number().min(0).max(36_000) });
 
 export const quizSubmissionSchema = z.object({
   answers: z

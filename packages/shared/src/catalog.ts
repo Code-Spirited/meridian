@@ -145,8 +145,9 @@ export interface InstructorProfile {
   courses: CourseSummary[];
 }
 
-/** "1h 25m", "45 min", "3 min" */
+/** "1h 25m", "45 min", "3 min", "40 sec" */
 export function formatDuration(totalSec: number): string {
+  if (totalSec > 0 && totalSec < 60) return `${Math.round(totalSec)} sec`;
   const minutes = Math.max(1, Math.round(totalSec / 60));
   if (minutes < 60) return `${minutes} min`;
   const hours = Math.floor(minutes / 60);

@@ -13,8 +13,9 @@ A calm, premium online learning platform, built with MongoDB, Express, React and
 | 1. Accounts: sign-up/in, sessions and devices, email links, password reset, profile, sidebar           | ✅ Done                           |
 | 2. Catalog: Explore with search and filters, course and instructor pages, 3 starter courses            | ✅ Done                           |
 | 3. Learning: free enrollment, lesson player (articles, quizzes), progress, notes, streaks, My Learning | ✅ Done                           |
-| 4. Instructor Studio (course builder, uploads, video)                                                  | Next                              |
-| 5–9                                                                                                    | Planned (see ARCHITECTURE.md §18) |
+| 4. Instructor Studio: course builder, article/quiz/video editors, uploads, admin review                | ✅ Done                           |
+| 5. Payments (Stripe)                                                                                   | Next                              |
+| 6–9                                                                                                    | Planned (see ARCHITECTURE.md §18) |
 
 ## Requirements
 
@@ -63,7 +64,7 @@ docs/            Architecture and learning guides
 
 ## Useful commands for development
 
-- Make an existing account an admin: `npm run set-role -w @meridian/api -- you@example.com admin`
+- Make an existing account an admin (admins review and publish courses at `/admin/reviews`): `npm run set-role -w @meridian/api -- you@example.com admin`
 - Emails (confirmation, password reset) are printed in the API log until `SMTP_URL` is set in `.env`.
 
 ## Development-only pages

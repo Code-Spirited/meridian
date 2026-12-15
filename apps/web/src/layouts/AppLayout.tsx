@@ -1,6 +1,9 @@
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import {
   BookOpen,
+  GraduationCap,
+  Inbox,
+  PenTool,
   Compass,
   Home,
   LogOut,
@@ -31,12 +34,24 @@ interface NavItem {
   end?: boolean;
 }
 
-const navItems: NavItem[] = [
+const baseNavItems: NavItem[] = [
   { to: '/home', label: 'Home', icon: Home, end: true },
   { to: '/explore', label: 'Explore', icon: Compass },
   { to: '/learn', label: 'My Learning', icon: BookOpen, end: true },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
+
+/** The sidebar shows Studio and Admin only to people who have those roles. */
+function useNavItems(): NavItem[] {
+  const { data: user } = useMe();
+  const roles = user?.roles ?? [];
+  const items = [...baseNavItems];
+  const settings = items.pop()!; // keep Settings last
+  if (roles.includes('instructor') || roles.includes('admin'))
+    items.push({ to: '/studio', label: 'Studio', icon: PenTool });
+  if (roles.includes('admin')) items.push({ to: '/admin/reviews', label: 'Reviews', icon: Inbox });
+  return [...items, settings];
+}
 
 function SidebarLink({ item }: { item: NavItem }) {
   const Icon = item.icon;
@@ -90,7 +105,7 @@ function UserMenu() {
         aria-label="Account menu"
         className="rounded-full ring-offset-2 ring-offset-bg transition hover:ring-2 hover:ring-line"
       >
-        <Avatar name={user.name} />
+        <Avatar name={user.name} imageUrl={user.avatarUrl} />
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Content
@@ -106,6 +121,11 @@ function UserMenu() {
           <Menu.Item className={itemClass} onSelect={() => navigate('/settings/profile')}>
             <UserRound className="size-4 text-muted" aria-hidden /> Profile
           </Menu.Item>
+          {!user.roles.includes('instructor') && (
+            <Menu.Item className={itemClass} onSelect={() => navigate('/teach')}>
+              <GraduationCap className="size-4 text-muted" aria-hidden /> Teach on Meridian
+            </Menu.Item>
+          )}
           <Menu.Item className={itemClass} onSelect={() => navigate('/settings/account')}>
             <ShieldCheck className="size-4 text-muted" aria-hidden /> Account & security
           </Menu.Item>
@@ -125,6 +145,7 @@ function UserMenu() {
 }
 
 export function AppLayout() {
+  const navItems = useNavItems();
   const logout = useLogout();
   const navigate = useNavigate();
 
@@ -196,7 +217,7 @@ export function AppLayout() {
         aria-label="Main"
         className="fixed inset-x-0 bottom-0 z-30 flex h-16 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
       >
-        {navItems.map((item) => {
+        {baseNavItems.map((item) => {
           const Icon = item.icon;
           return (
             <NavLink

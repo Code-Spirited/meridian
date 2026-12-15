@@ -10,7 +10,7 @@ export default defineConfig({
     // During development the website runs on port 5173 and the API on port 4000.
     // This "proxy" forwards every /api request to the API, so to the browser both look
     // like ONE site. That keeps login cookies simple and avoids cross-site (CORS) rules.
-    proxy: { '/api': 'http://localhost:4000' },
+    proxy: { '/api': 'http://localhost:4000', '/media': 'http://localhost:4000' },
   },
   test: {
     environment: 'jsdom',

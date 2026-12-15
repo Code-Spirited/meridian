@@ -60,3 +60,11 @@ export function useDeleteAccount() {
     },
   });
 }
+
+export function useBecomeInstructor() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.post<{ user: PublicUser }>('/me/become-instructor'),
+    onSuccess: ({ user }) => queryClient.setQueryData(meQueryKey, user),
+  });
+}

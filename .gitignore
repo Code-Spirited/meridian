@@ -20,3 +20,4 @@ storage/*
 Thumbs.db
 .vscode/*
 !.vscode/extensions.json
+storage-test/

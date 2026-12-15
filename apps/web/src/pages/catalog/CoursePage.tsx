@@ -418,7 +418,11 @@ export function CoursePage() {
             to={`/instructors/${course.instructor.id}`}
             className="flex gap-5 rounded-card bg-surface p-6 shadow-card transition-shadow hover:shadow-float"
           >
-            <Avatar name={course.instructor.name} size="lg" />
+            <Avatar
+              name={course.instructor.name}
+              imageUrl={course.instructor.avatarUrl}
+              size="lg"
+            />
             <div>
               <p className="text-lg font-bold text-ink">{course.instructor.name}</p>
               <p className="text-sm text-muted">{course.instructor.headline}</p>

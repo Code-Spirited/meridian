@@ -12,6 +12,9 @@ import { authRouter } from './modules/auth/auth.routes.js';
 import { catalogRouter } from './modules/catalog/catalog.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import { learningRouter } from './modules/learning/learning.routes.js';
+import { adminRouter } from './modules/admin/admin.routes.js';
+import { studioRouter } from './modules/studio/studio.routes.js';
+import { PUBLIC_ROOT, PUBLIC_URL_PREFIX } from './lib/storage.js';
 import { meRouter } from './modules/users/users.routes.js';
 
 /**
@@ -27,6 +30,18 @@ export function createApp() {
 
   // 1. Security headers (and hides the "X-Powered-By: Express" header).
   app.use(helmet());
+
+  // Public files (course covers, profile photos). Their names are random and never reused,
+  // so browsers may cache them for a year ("immutable").
+  app.use(
+    PUBLIC_URL_PREFIX,
+    express.static(PUBLIC_ROOT, {
+      immutable: true,
+      maxAge: '365d',
+      index: false,
+      dotfiles: 'deny',
+    }),
+  );
 
   // 2. Request logging, with an ID per request so one request can be traced in the logs.
   app.use(
@@ -57,6 +72,8 @@ export function createApp() {
   app.use(API_PREFIX, learningRouter); // before meRouter: it also serves /me/courses
   app.use(`${API_PREFIX}/me`, meRouter);
   app.use(API_PREFIX, catalogRouter);
+  app.use(`${API_PREFIX}/studio`, studioRouter);
+  app.use(`${API_PREFIX}/admin`, adminRouter);
 
   // 7. Nothing matched → 404. Any error → one standard error shape.
   app.use(notFound);

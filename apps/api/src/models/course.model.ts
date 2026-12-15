@@ -1,7 +1,5 @@
 import { model, Schema, type HydratedDocument, type InferSchemaType } from 'mongoose';
-import { COURSE_LEVELS } from '@meridian/shared';
-
-export const COURSE_STATUSES = ['draft', 'in_review', 'published', 'rejected', 'archived'] as const;
+import { COURSE_LEVELS, COURSE_STATUSES } from '@meridian/shared';
 
 /**
  * A course (ARCHITECTURE.md §10.3).
@@ -33,6 +31,7 @@ const courseSchema = new Schema(
     audience: { type: [String], default: [] },
     status: { type: String, enum: COURSE_STATUSES, default: 'draft' },
     reviewNote: { type: String, default: '' },
+    submittedAt: { type: Date, default: null },
     publishedAt: { type: Date, default: null },
     sections: { type: [sectionSchema], default: [] },
     stats: {
@@ -56,6 +55,7 @@ courseSchema.index({ status: 1, publishedAt: -1 });
 courseSchema.index({ status: 1, categoryId: 1, publishedAt: -1 });
 courseSchema.index({ status: 1, 'stats.enrollmentCount': -1 });
 courseSchema.index({ status: 1, priceCents: 1 });
+courseSchema.index({ status: 1, submittedAt: 1 }); // the admin review queue
 
 export type CourseFields = InferSchemaType<typeof courseSchema>;
 export type CourseDocument = HydratedDocument<CourseFields>;

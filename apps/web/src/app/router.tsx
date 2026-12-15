@@ -1,5 +1,5 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
-import { GuestOnly, RequireAuth } from '../features/auth/guards';
+import { GuestOnly, RequireAuth, RequireRole } from '../features/auth/guards';
 import { AppLayout } from '../layouts/AppLayout';
 import { AuthLayout } from '../layouts/AuthLayout';
 import { ContentLayout } from '../layouts/ContentLayout';
@@ -16,6 +16,14 @@ import { CoursePage } from '../pages/catalog/CoursePage';
 import { ExplorePage } from '../pages/catalog/ExplorePage';
 import { InstructorPage } from '../pages/catalog/InstructorPage';
 import { MyLearningPage } from '../pages/learn/MyLearningPage';
+import { ReviewQueuePage } from '../pages/admin/ReviewQueuePage';
+import { CourseCurriculumPage } from '../pages/studio/CourseCurriculumPage';
+import { CourseDetailsPage } from '../pages/studio/CourseDetailsPage';
+import { CoursePublishPage } from '../pages/studio/CoursePublishPage';
+import { LessonEditorPage } from '../pages/studio/LessonEditorPage';
+import { StudioCourseLayout } from '../pages/studio/StudioCourseLayout';
+import { StudioHomePage } from '../pages/studio/StudioHomePage';
+import { TeachPage } from '../pages/studio/TeachPage';
 import { PlayerPage } from '../pages/learn/PlayerPage';
 import { ResumePage } from '../pages/learn/ResumePage';
 import { NotFoundPage } from '../pages/NotFoundPage';
@@ -87,6 +95,31 @@ export const router = createBrowserRouter([
             children: [
               { path: 'home', element: <HomeDashboardPage /> },
               { path: 'learn', element: <MyLearningPage /> },
+              { path: 'teach', element: <TeachPage /> },
+              {
+                element: <RequireRole roles={['instructor', 'admin']} />,
+                children: [
+                  { path: 'studio', element: <StudioHomePage /> },
+                  {
+                    path: 'studio/courses/:courseId',
+                    element: <StudioCourseLayout />,
+                    children: [
+                      { index: true, element: <Navigate to="details" replace /> },
+                      { path: 'details', element: <CourseDetailsPage /> },
+                      { path: 'curriculum', element: <CourseCurriculumPage /> },
+                      { path: 'publish', element: <CoursePublishPage /> },
+                    ],
+                  },
+                  {
+                    path: 'studio/courses/:courseId/lessons/:lessonId',
+                    element: <LessonEditorPage />,
+                  },
+                ],
+              },
+              {
+                element: <RequireRole roles={['admin']} />,
+                children: [{ path: 'admin/reviews', element: <ReviewQueuePage /> }],
+              },
               {
                 path: 'settings',
                 element: <SettingsLayout />,

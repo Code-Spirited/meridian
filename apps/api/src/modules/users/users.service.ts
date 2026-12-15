@@ -1,6 +1,8 @@
 import { isValidObjectId, trusted } from 'mongoose';
 import type { ChangePasswordInput, SessionInfo, UpdateProfileInput } from '@meridian/shared';
+import { processImage } from '../../lib/file-checks.js';
 import { hashPassword, verifyPassword } from '../../lib/password.js';
+import { deleteFile, keyFromPublicUrl, newKey, publicUrl, saveBuffer } from '../../lib/storage.js';
 import { AppError } from '../../middleware/errors.js';
 import { Session } from '../../models/session.model.js';
 import { Token } from '../../models/token.model.js';
@@ -81,11 +83,46 @@ export async function endOtherSessions(userId: string, currentSessionId?: string
  * for legal reasons, such as payment records, will be anonymized instead of deleted.
  */
 export async function deleteAccount(userId: string, password: string) {
-  await assertPassword(userId, password, 'Your password is incorrect.');
+  const user = await assertPassword(userId, password, 'Your password is incorrect.');
+  await deleteFile('public', keyFromPublicUrl(user.avatarUrl));
   await Promise.all([
     Session.deleteMany({ userId }),
     Token.deleteMany({ userId }),
     deleteLearningData(userId),
   ]);
   await User.deleteOne({ _id: userId });
+}
+
+/** Teaching requires a confirmed email, so learners can trust who is behind a course. */
+export async function becomeInstructor(user: UserDocument) {
+  if (!user.emailVerifiedAt) {
+    throw new AppError(
+      400,
+      'EMAIL_NOT_VERIFIED',
+      'Confirm your email address before you start teaching.',
+    );
+  }
+  if (!user.roles.includes('instructor')) {
+    user.roles.push('instructor');
+    await user.save();
+  }
+  return user;
+}
+
+/** Profile photo: re-encoded to a 256×256 WebP (smaller, and stripped of hidden photo data). */
+export async function setAvatar(user: UserDocument, image: Buffer) {
+  const webp = await processImage(image, { width: 256, height: 256 });
+  const key = newKey(`avatars/${user.id as string}`, 'webp');
+  await saveBuffer('public', key, webp);
+  await deleteFile('public', keyFromPublicUrl(user.avatarUrl));
+  user.avatarUrl = publicUrl(key);
+  await user.save();
+  return user;
+}
+
+export async function removeAvatar(user: UserDocument) {
+  await deleteFile('public', keyFromPublicUrl(user.avatarUrl));
+  user.avatarUrl = null;
+  await user.save();
+  return user;
 }

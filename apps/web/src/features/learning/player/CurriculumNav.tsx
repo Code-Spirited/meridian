@@ -26,12 +26,15 @@ export function CurriculumNav({
   enrollment,
   currentLessonId,
   onNavigate,
+  isStaff = false,
 }: {
   slug: string;
   sections: SectionOutline[];
   enrollment: EnrollmentInfo | null;
   currentLessonId: string;
   onNavigate?: () => void;
+  /** Instructors and admins can open every lesson, so nothing is shown as locked. */
+  isStaff?: boolean;
 }) {
   const done = new Set(enrollment?.completedLessonIds ?? []);
   // Lesson numbers across the whole course (1, 2, 3… continuing between sections).
@@ -56,7 +59,7 @@ export function CurriculumNav({
               {section.lessons.map((lesson) => {
                 const isCurrent = lesson.id === currentLessonId;
                 const isDone = done.has(lesson.id);
-                const isLocked = !enrollment && !lesson.isPreview;
+                const isLocked = !enrollment && !isStaff && !lesson.isPreview;
                 const TypeIcon = typeIcon[lesson.type];
                 const status = isDone
                   ? 'Completed'

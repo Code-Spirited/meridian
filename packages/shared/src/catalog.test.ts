@@ -4,6 +4,7 @@ import { catalogQuerySchema, formatDuration, formatPrice, readingTimeSec } from 
 describe('catalog helpers', () => {
   it('formats durations for people', () => {
     expect(formatDuration(150)).toBe('3 min');
+    expect(formatDuration(40)).toBe('40 sec');
     expect(formatDuration(3600)).toBe('1h');
     expect(formatDuration(5100)).toBe('1h 25m');
   });
