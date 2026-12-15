@@ -11,3 +11,4 @@ export * from './auth.js';
 export * from './catalog.js';
 export * from './learning.js';
 export * from './studio.js';
+export * from './payments.js';

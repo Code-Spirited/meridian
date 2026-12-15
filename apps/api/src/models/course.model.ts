@@ -1,5 +1,5 @@
 import { model, Schema, type HydratedDocument, type InferSchemaType } from 'mongoose';
-import { COURSE_LEVELS, COURSE_STATUSES } from '@meridian/shared';
+import { COURSE_LEVELS, COURSE_STATUSES, PLATFORM_CURRENCY } from '@meridian/shared';
 
 /**
  * A course (ARCHITECTURE.md §10.3).
@@ -25,7 +25,7 @@ const courseSchema = new Schema(
     language: { type: String, default: 'en' },
     coverImageUrl: { type: String, default: null },
     priceCents: { type: Number, default: 0, min: 0 },
-    currency: { type: String, default: 'USD' },
+    currency: { type: String, default: PLATFORM_CURRENCY },
     outcomes: { type: [String], default: [] },
     requirements: { type: [String], default: [] },
     audience: { type: [String], default: [] },

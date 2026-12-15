@@ -9,7 +9,7 @@
     "apps/*"
   ],
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.15"
   },
   "scripts": {
     "dev": "concurrently -n api,web -c yellow,cyan \"npm:dev -w @meridian/api\" \"npm:dev -w @meridian/web\"",

@@ -6,6 +6,7 @@ import {
   type CourseLevel,
   type LessonType,
 } from './catalog.js';
+import { priceCentsSchema } from './payments.js';
 
 /**
  * Instructor Studio and admin review: the rules for building a course.
@@ -40,6 +41,7 @@ export const updateCourseSchema = z.object({
   description: z.string().trim().max(20_000, { error: 'The description is too long.' }),
   categorySlug: z.string().trim().min(1, { error: 'Choose a category.' }),
   level: z.enum(COURSE_LEVELS),
+  priceCents: priceCentsSchema,
   tags: z.array(line(30, 'A tag')).max(10, { error: 'Use at most 10 tags.' }),
   outcomes: z.array(line(160, 'An outcome')).max(12, { error: 'Use at most 12 outcomes.' }),
   requirements: z
@@ -158,6 +160,8 @@ export interface StudioLessonOutline {
 
 export interface StudioCourse extends StudioCourseSummary {
   subtitle: string;
+  priceCents: number;
+  currency: string;
   description: string;
   level: CourseLevel;
   tags: string[];

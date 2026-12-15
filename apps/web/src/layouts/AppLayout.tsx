@@ -3,6 +3,7 @@ import {
   BookOpen,
   GraduationCap,
   Inbox,
+  Receipt,
   PenTool,
   Compass,
   Home,
@@ -49,7 +50,10 @@ function useNavItems(): NavItem[] {
   const settings = items.pop()!; // keep Settings last
   if (roles.includes('instructor') || roles.includes('admin'))
     items.push({ to: '/studio', label: 'Studio', icon: PenTool });
-  if (roles.includes('admin')) items.push({ to: '/admin/reviews', label: 'Reviews', icon: Inbox });
+  if (roles.includes('admin')) {
+    items.push({ to: '/admin/reviews', label: 'Reviews', icon: Inbox });
+    items.push({ to: '/admin/orders', label: 'Orders', icon: Receipt });
+  }
   return [...items, settings];
 }
 
@@ -126,6 +130,9 @@ function UserMenu() {
               <GraduationCap className="size-4 text-muted" aria-hidden /> Teach on Meridian
             </Menu.Item>
           )}
+          <Menu.Item className={itemClass} onSelect={() => navigate('/purchases')}>
+            <Receipt className="size-4 text-muted" aria-hidden /> Purchases
+          </Menu.Item>
           <Menu.Item className={itemClass} onSelect={() => navigate('/settings/account')}>
             <ShieldCheck className="size-4 text-muted" aria-hidden /> Account & security
           </Menu.Item>

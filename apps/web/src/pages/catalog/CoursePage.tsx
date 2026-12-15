@@ -8,6 +8,7 @@ import {
   FileText,
   Globe,
   ListChecks,
+  Lock,
   PlayCircle,
   type LucideIcon,
 } from 'lucide-react';
@@ -24,6 +25,7 @@ import { Markdown } from '../../components/ui/markdown';
 import { useMe } from '../../features/auth/auth.api';
 import { useCourse } from '../../features/catalog/catalog.api';
 import { useEnroll, usePlayerOutline } from '../../features/learning/learning.api';
+import { useBuyCourse, useConfig } from '../../features/payments/payments.api';
 import { ApiRequestError } from '../../lib/api';
 import { cn } from '../../lib/cn';
 import { usePageTitle } from '../../lib/usePageTitle';
@@ -168,16 +170,71 @@ function EnrollAction({ course }: { course: CourseDetail }) {
   const outline = usePlayerOutline(course.slug, Boolean(user));
   const enroll = useEnroll(course.slug);
   const enrollment = outline.data?.enrollment ?? null;
+  const { data: config } = useConfig();
+  const buy = useBuyCourse(course.slug);
 
-  if (course.priceCents > 0) {
-    // Buying arrives with payments (Phase 5); say so instead of showing a button that can't work.
+  if (course.priceCents > 0 && !enrollment && !(user && outline.isPending)) {
+    if (!config?.paymentsEnabled) {
+      // Payments need Razorpay keys on the server; without them, say so instead of failing.
+      return (
+        <>
+          <Button size="lg" className="mt-4 w-full" disabled aria-describedby="buy-note">
+            Purchasing opens soon
+          </Button>
+          <p id="buy-note" className="mt-3 text-[13px] text-muted">
+            Paid courses can be bought once payments are switched on.
+          </p>
+        </>
+      );
+    }
+    if (!user) {
+      return (
+        <>
+          <Link
+            to={`/signup?next=${encodeURIComponent(`/courses/${course.slug}`)}`}
+            className={cn(buttonStyles('primary', 'lg'), 'mt-4 w-full')}
+          >
+            Buy for {formatPrice(course.priceCents, course.currency)}
+          </Link>
+          <p className="mt-3 text-[13px] text-muted">
+            Create a free account first. It takes a minute.
+          </p>
+        </>
+      );
+    }
     return (
       <>
-        <Button size="lg" className="mt-4 w-full" disabled aria-describedby="buy-note">
-          Purchasing opens soon
+        <Button
+          size="lg"
+          className="mt-4 w-full"
+          disabled={buy.isPending}
+          onClick={() =>
+            buy.mutate(undefined, {
+              onSuccess: (order) => {
+                if (!order) {
+                  toast('Payment cancelled. You haven’t been charged.');
+                  return;
+                }
+                toast.success(`You’re enrolled in ${course.title}`);
+                navigate(`/learn/${course.slug}`);
+              },
+              onError: (e) =>
+                toast.error(
+                  e instanceof ApiRequestError
+                    ? e.message
+                    : e instanceof Error
+                      ? e.message
+                      : 'Couldn’t complete the payment.',
+                ),
+            })
+          }
+        >
+          {buy.isPending && <Spinner />}
+          Buy for {formatPrice(course.priceCents, course.currency)}
         </Button>
-        <p id="buy-note" className="mt-3 text-[13px] text-muted">
-          Paid courses can be bought once payments are switched on.
+        <p className="mt-3 flex items-center gap-1.5 text-[13px] text-muted">
+          <Lock className="size-3.5" aria-hidden /> Secure payment by Razorpay. Card and UPI details
+          never reach Meridian.
         </p>
       </>
     );

@@ -1,5 +1,6 @@
 import { isValidObjectId, trusted, Types } from 'mongoose';
 import {
+  PLATFORM_CURRENCY,
   readingTimeSec,
   type ChecklistItem,
   type CourseStatus,
@@ -148,6 +149,8 @@ export async function getStudioCourse(user: UserDocument, courseId: string): Pro
   return {
     ...(await toSummary(course)),
     subtitle: course.subtitle,
+    priceCents: course.priceCents,
+    currency: course.currency,
     description: course.description,
     level: course.level as CourseLevel,
     tags: course.tags,
@@ -242,6 +245,8 @@ export async function updateCourse(
     description: input.description,
     categoryId: category._id,
     level: input.level,
+    priceCents: input.priceCents,
+    currency: PLATFORM_CURRENCY,
     tags: input.tags,
     outcomes: input.outcomes,
     requirements: input.requirements,

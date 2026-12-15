@@ -13,6 +13,7 @@ import { catalogRouter } from './modules/catalog/catalog.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import { learningRouter } from './modules/learning/learning.routes.js';
 import { adminRouter } from './modules/admin/admin.routes.js';
+import { paymentsRouter, razorpayWebhookRouter } from './modules/payments/payments.routes.js';
 import { studioRouter } from './modules/studio/studio.routes.js';
 import { PUBLIC_ROOT, PUBLIC_URL_PREFIX } from './lib/storage.js';
 import { meRouter } from './modules/users/users.routes.js';
@@ -56,6 +57,9 @@ export function createApp() {
     }),
   );
 
+  // Payment webhooks need the raw, unparsed body to verify the signature: before the JSON reader.
+  app.use(`${API_PREFIX}/webhooks/razorpay`, razorpayWebhookRouter);
+
   // 3. Read JSON request bodies, with a size limit so nobody can send huge payloads.
   app.use(express.json({ limit: '100kb' }));
 
@@ -69,6 +73,7 @@ export function createApp() {
   // 6. Routes. Each area of the product gets its own router.
   app.use(`${API_PREFIX}/health`, healthRouter);
   app.use(`${API_PREFIX}/auth`, authRouter);
+  app.use(API_PREFIX, paymentsRouter);
   app.use(API_PREFIX, learningRouter); // before meRouter: it also serves /me/courses
   app.use(`${API_PREFIX}/me`, meRouter);
   app.use(API_PREFIX, catalogRouter);

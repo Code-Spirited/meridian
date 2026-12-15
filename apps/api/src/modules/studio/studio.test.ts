@@ -67,6 +67,7 @@ async function buildCourse(agent: request.Agent) {
       description: 'A practical course. '.repeat(10),
       categorySlug: 'communication',
       level: 'beginner',
+      priceCents: 0,
       tags: ['writing'],
       outcomes: ['Write clear subject lines', 'Structure an email'],
       requirements: [],

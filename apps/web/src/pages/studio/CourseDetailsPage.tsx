@@ -9,6 +9,7 @@ import { Button } from '../../components/ui/button';
 import { Spinner } from '../../components/ui/loader';
 import { Markdown } from '../../components/ui/markdown';
 import { useCategories } from '../../features/catalog/catalog.api';
+import { useConfig } from '../../features/payments/payments.api';
 import { useCourseMutations, useCourseUpdater } from '../../features/studio/studio.api';
 import { ApiRequestError } from '../../lib/api';
 import { cn } from '../../lib/cn';
@@ -112,8 +113,81 @@ function CoverCard({ course }: { course: StudioCourse }) {
   );
 }
 
+/** Free, or a price in rupees (stored in paise, the smallest unit: ₹499.50 → 49950; see ARCHITECTURE.md §10.1). */
+function PriceField({
+  priceCents,
+  onChange,
+  error,
+  paymentsEnabled,
+}: {
+  priceCents: number;
+  onChange: (cents: number) => void;
+  error?: string;
+  paymentsEnabled: boolean;
+}) {
+  const [text, setText] = useState(priceCents ? (priceCents / 100).toFixed(2) : '499.00');
+  const paid = priceCents > 0;
+  const toCents = (value: string) => Math.round(Number.parseFloat(value || '0') * 100) || 0;
+  return (
+    <fieldset className="space-y-3">
+      <legend className="text-sm font-semibold text-ink">Price</legend>
+      <div className="flex flex-wrap items-center gap-4">
+        <label className="flex items-center gap-2 text-[15px] text-ink">
+          <input
+            type="radio"
+            name="pricing"
+            checked={!paid}
+            onChange={() => onChange(0)}
+            className="size-4 accent-[var(--accent-text)]"
+          />
+          Free
+        </label>
+        <label className="flex items-center gap-2 text-[15px] text-ink">
+          <input
+            type="radio"
+            name="pricing"
+            checked={paid}
+            onChange={() => onChange(toCents(text) || 49_900)}
+            className="size-4 accent-[var(--accent-text)]"
+          />
+          Paid
+        </label>
+        {paid && (
+          <label className="flex items-center gap-2">
+            <span className="text-[15px] text-muted" aria-hidden>
+              ₹
+            </span>
+            <span className="sr-only">Price in Indian rupees</span>
+            <input
+              type="number"
+              inputMode="decimal"
+              min={1}
+              max={99999}
+              step={0.01}
+              value={text}
+              onChange={(e) => {
+                setText(e.target.value);
+                onChange(toCents(e.target.value));
+              }}
+              className="h-11 w-32 rounded-xl border border-line bg-surface px-3.5 text-[15px] text-ink focus:border-accent-text focus:ring-4 focus:ring-accent/20 focus:outline-none"
+            />
+          </label>
+        )}
+      </div>
+      {error && <p className="text-[13px] font-medium text-danger">{error}</p>}
+      {paid && !paymentsEnabled && (
+        <p className="rounded-xl bg-warning/10 px-4 py-3 text-[13px] text-ink">
+          Payments aren’t switched on yet, so learners will see “Purchasing opens soon” until they
+          are.
+        </p>
+      )}
+    </fieldset>
+  );
+}
+
 export function CourseDetailsPage() {
   const course = useStudioCourseContext();
+  const { data: config } = useConfig();
   const { data: categories = [] } = useCategories();
   const { saveDetails } = useCourseMutations(course.id);
   const initial: UpdateCourseInput = {
@@ -122,6 +196,7 @@ export function CourseDetailsPage() {
     description: course.description,
     categorySlug: course.category.slug,
     level: course.level,
+    priceCents: course.priceCents,
     tags: course.tags,
     outcomes: course.outcomes,
     requirements: course.requirements,
@@ -218,10 +293,12 @@ export function CourseDetailsPage() {
             </select>
           </div>
         </div>
-        <p className="rounded-xl bg-surface-2 px-4 py-3 text-[13px] text-muted">
-          <span className="font-semibold text-ink">Price: Free.</span> Paid courses become possible
-          once payments are switched on.
-        </p>
+        <PriceField
+          priceCents={form.priceCents}
+          onChange={(v) => set('priceCents', v)}
+          error={errors.priceCents}
+          paymentsEnabled={Boolean(config?.paymentsEnabled)}
+        />
       </Card>
 
       <CoverCard course={course} />

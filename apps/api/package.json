@@ -5,13 +5,13 @@
   "description": "Meridian backend: Express + MongoDB",
   "type": "module",
   "scripts": {
-    "dev": "tsx watch --clear-screen=false src/server.ts",
+    "dev": "tsx watch --use-system-ca --clear-screen=false src/server.ts",
     "build": "tsup",
-    "start": "node dist/server.js",
+    "start": "node --use-system-ca dist/server.js",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "set-role": "tsx src/scripts/set-role.ts",
-    "seed": "tsx src/scripts/seed.ts"
+    "set-role": "tsx --use-system-ca src/scripts/set-role.ts",
+    "seed": "tsx --use-system-ca src/scripts/seed.ts"
   },
   "devDependencies": {
     "@types/cookie-parser": "^1.4.10",

@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { Types } from 'mongoose';
-import { readingTimeSec } from '@meridian/shared';
+import { PLATFORM_CURRENCY, readingTimeSec } from '@meridian/shared';
 import { hashPassword } from '../lib/password.js';
 import { Category } from '../models/category.model.js';
 import { Course } from '../models/course.model.js';
@@ -107,6 +107,7 @@ async function upsertCourse(seed: SeedCourse, instructorId: Types.ObjectId, publ
     tags: seed.tags,
     level: seed.level,
     priceCents: 0,
+    currency: PLATFORM_CURRENCY,
     outcomes: seed.outcomes,
     requirements: seed.requirements,
     audience: seed.audience,

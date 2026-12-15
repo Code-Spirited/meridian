@@ -39,6 +39,12 @@ const envSchema = z.object({
   JWT_ACCESS_SECRET: optional(z.string().min(32)),
   /** Email server address, e.g. smtp://user:pass@smtp.example.com:587. Empty = print emails to the log. */
   SMTP_URL: optional(z.string().startsWith('smtp')),
+  /** Razorpay key id (public part, starts with rzp_test_ while developing). Empty = payments off. */
+  RAZORPAY_KEY_ID: optional(z.string().regex(/^rzp_(test|live)_/)),
+  /** Razorpay key secret (private): signs and checks payments. */
+  RAZORPAY_KEY_SECRET: optional(z.string().min(10)),
+  /** Optional: secret for Razorpay webhooks (needs a public address, so mainly in production). */
+  RAZORPAY_WEBHOOK_SECRET: optional(z.string().min(6)),
   MAIL_FROM: z.string().default('Meridian <no-reply@meridian.local>'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
@@ -57,6 +63,14 @@ if (parsed.data.NODE_ENV === 'production' && !parsed.data.JWT_ACCESS_SECRET) {
   process.exit(1);
 }
 
+// Safety net: a LIVE payment key outside production could take real money during testing.
+if (parsed.data.NODE_ENV !== 'production' && /^rzp_live_/.test(parsed.data.RAZORPAY_KEY_ID ?? '')) {
+  console.error(
+    '❌ A live Razorpay key is only allowed in production. Use a test key (rzp_test_…).',
+  );
+  process.exit(1);
+}
+
 export const env = {
   ...parsed.data,
   // In development and tests a random secret is fine: it only means access tokens
@@ -64,3 +78,5 @@ export const env = {
   JWT_ACCESS_SECRET: parsed.data.JWT_ACCESS_SECRET ?? randomBytes(48).toString('base64url'),
 };
 export const isProduction = env.NODE_ENV === 'production';
+/** Payments work when both Razorpay keys are present. */
+export const paymentsEnabled = Boolean(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET);

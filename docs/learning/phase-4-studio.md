@@ -228,4 +228,4 @@ A model where something is always in one defined state and only specific transit
 
 ## 11. What's next: Phase 5, Payments
 
-Instructors will be able to set a price, and learners will buy courses through **Stripe Checkout** (in test mode, with no real money). Access is granted only when Stripe's signed webhook confirms the payment. Purchases and refunds come too. This phase needs one action from you: creating a free Stripe account. I'll guide you through it step by step.
+Instructors will be able to set a price, and learners will buy courses through **Razorpay** (in test mode, with no real money). Access is granted only after the server verifies Razorpay's signature and confirms the payment. Purchases and refunds come too. (The plan said Stripe; we switched to Razorpay because Stripe only accepts Indian accounts by invitation. The Phase 5 lesson explains the switch.)

@@ -8,6 +8,7 @@ import { Session } from '../../models/session.model.js';
 import { Token } from '../../models/token.model.js';
 import { User, type UserDocument } from '../../models/user.model.js';
 import { deleteLearningData } from '../learning/learning.service.js';
+import { anonymizeOrders } from '../payments/payments.service.js';
 
 /** Business rules for "my account": profile, password, devices, deleting the account. */
 
@@ -89,6 +90,7 @@ export async function deleteAccount(userId: string, password: string) {
     Session.deleteMany({ userId }),
     Token.deleteMany({ userId }),
     deleteLearningData(userId),
+    anonymizeOrders(userId),
   ]);
   await User.deleteOne({ _id: userId });
 }

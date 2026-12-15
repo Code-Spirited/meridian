@@ -93,7 +93,7 @@ The backend also talks to a few **external services**, meaning companies whose s
                └──┬──────┬───────┬──────┬───┘
                   │      │       │      │
           ┌───────▼┐ ┌───▼────┐ ┌▼─────┐ ┌▼───────────┐ ┌────────┐
-          │MongoDB │ │ File   │ │Stripe│ │ Gemini AI  │ │ Email  │
+          │MongoDB │ │ File   │ │Razor-│ │ Gemini AI  │ │ Email  │
           │database│ │storage │ │(pay- │ │ (Groq as   │ │ sender │
           └────────┘ │(videos)│ │ments)│ │  backup)   │ └────────┘
                      └────────┘ └──────┘ └────────────┘
@@ -101,7 +101,7 @@ The backend also talks to a few **external services**, meaning companies whose s
 
 - **HTTPS** is the secure, encrypted way browsers and servers talk to each other (the padlock in the address bar).
 - **API** stands for _Application Programming Interface_. Here it means the list of addresses the frontend can call on the backend, such as "give me the course list" or "mark this lesson complete". People often call the backend "the API server" for this reason.
-- **Stripe** handles card payments. **Gemini** (from Google) and **Groq** provide the AI that powers the tutor. The email sender delivers messages like "verify your email".
+- **Razorpay** handles payments (cards, UPI, net banking). **Gemini** (from Google) and **Groq** provide the AI that powers the tutor. The email sender delivers messages like "verify your email".
 
 > 📘 **Learn — what "MERN" means.** **M**ongoDB (database) + **E**xpress (backend framework) + **R**eact (frontend library) + **N**ode.js (the program that runs JavaScript on a server). The appeal of MERN is that **one language is used everywhere**, so the same person can work on every layer. We use **TypeScript**, which is JavaScript with extra safety checks (explained in §9).
 
@@ -151,7 +151,7 @@ _Version 1_ (often "v1") means the first complete release. Deciding what is **in
 
 ### Learners
 
-- Join free courses with one click; buy paid courses through **Stripe** (in _test mode_ while we develop: no real money moves)
+- Join free courses with one click; buy paid courses through **Razorpay** (in _test mode_ while we develop: no real money moves)
 - **My Learning** dashboard: continue where you stopped, progress per course, learning streak, minutes learned
 - **Course player** (the screen where you take lessons) with three lesson types:
   - **Video**: our own player with speed control, captions, keyboard shortcuts, picture-in-picture (a small floating video window), fullscreen, and resume where you stopped
@@ -189,7 +189,7 @@ _Version 1_ (often "v1") means the first complete release. Deciding what is **in
 | "Log in with Google"                          | Needs a Google Cloud project and review; adds a second login system to secure | Email and password login, which everyone can use                                |
 | Subscriptions ("all courses for $X a month")  | Recurring billing, cancellations and failed payments add a lot of complexity  | One-time purchase per course. The data design leaves room to add subscriptions. |
 | Coupons                                       | Nice to have, not core                                                        | Easy to add later                                                               |
-| Automatic instructor payouts (Stripe Connect) | Requires business verification for every instructor                           | Earnings are calculated and shown; payouts are done manually                    |
+| Automatic instructor payouts (Razorpay Route) | Requires business verification for every instructor                           | Earnings are calculated and shown; payouts are done manually                    |
 | Live classes, coding playgrounds, mobile apps | Each is a large project of its own                                            | Possible future phases                                                          |
 | Adaptive video streaming                      | Needs a paid video service                                                    | Videos are streamed as normal video files (see §20)                             |
 
@@ -205,9 +205,9 @@ Home → search "python" → filter _Beginner_ → course page → watch a free 
 _Why "return automatically"?_ Every extra step loses people. If sign-up dropped the learner back on the home page, many would never find the course again.
 
 **J2 — Buying a course**
-Course page → **Buy for $29** → log in → Stripe's secure payment page → pay → back on Meridian: "You're enrolled" → start learning.
+Course page → **Buy for ₹499** → log in → Razorpay's secure payment window opens on the page → pay → "You're enrolled" → start learning.
 
-Behind the scenes, Stripe sends our server a message saying the payment succeeded, and only then do we give access. This kind of server-to-server message is called a **webhook**. Why not simply trust the "payment successful" page? Because anyone can type that page's address into a browser without paying. The webhook comes from Stripe directly and carries a signature that only Stripe can create.
+Behind the scenes, Razorpay gives the browser a **signature** that only Razorpay can create (with our secret key). Our server checks it, and confirms the payment with Razorpay, before giving access. Why not simply trust the browser saying "I paid"? Because anyone can send that message without paying. A signed **webhook** (a message Razorpay sends straight to our server) acts as a safety net.
 
 **J3 — Coming back the next day**
 Log in → **My Learning** shows "Continue: Lesson 7 — Functions · 4 min left" → one click → the video resumes at the exact second.
@@ -665,13 +665,13 @@ Some words used throughout:
 
 ### 9.9 External services
 
-| Need         | Choice                                                     | Why                                                                                                                                                                                   | Essential?                   | Alternatives                                                     |
-| ------------ | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ---------------------------------------------------------------- |
-| Payments     | **Stripe Checkout**                                        | Stripe hosts the payment page, so card numbers never touch our server. That removes most of the legal and security burden of handling cards. Excellent test mode.                     | Essential for paid courses   | Razorpay (strong in India), PayPal, Paddle                       |
-| AI tutor     | **Google Gemini**, with **Groq** as a backup               | You already have keys for both; both have free tiers; a backup provider keeps the tutor working if one fails                                                                          | Optional feature, high value | Claude or OpenAI APIs (paid), a self-hosted model                |
-| Email        | **Nodemailer**                                             | Sends emails through any email account. In development, emails are printed in the server's log, so everything works without an email account                                          | Essential for password reset | Services like Resend, Postmark, SendGrid                         |
-| File uploads | **Multer**, files saved on disk behind a storage interface | Works with no extra account. The _storage interface_ is a small layer with "save file" and "read file" functions, so we can later switch to cloud storage by changing only that layer | Essential                    | Upload directly to cloud storage (S3, Cloudflare R2, Cloudinary) |
-| Certificates | **PDFKit**                                                 | Generates PDF files on the server                                                                                                                                                     | Essential for certificates   | Puppeteer (renders HTML to PDF; heavier)                         |
+| Need         | Choice                                                     | Why                                                                                                                                                                                                                        | Essential?                   | Alternatives                                                     |
+| ------------ | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ---------------------------------------------------------------- |
+| Payments     | **Razorpay Standard Checkout**                             | Razorpay hosts the payment window, so card and UPI details never touch our server. Works in India without an invitation, free test mode. (Stripe was the first choice, but it only accepts Indian accounts by invitation.) | Essential for paid courses   | Stripe (invite-only in India), PayPal, Cashfree, PayU            |
+| AI tutor     | **Google Gemini**, with **Groq** as a backup               | You already have keys for both; both have free tiers; a backup provider keeps the tutor working if one fails                                                                                                               | Optional feature, high value | Claude or OpenAI APIs (paid), a self-hosted model                |
+| Email        | **Nodemailer**                                             | Sends emails through any email account. In development, emails are printed in the server's log, so everything works without an email account                                                                               | Essential for password reset | Services like Resend, Postmark, SendGrid                         |
+| File uploads | **Multer**, files saved on disk behind a storage interface | Works with no extra account. The _storage interface_ is a small layer with "save file" and "read file" functions, so we can later switch to cloud storage by changing only that layer                                      | Essential                    | Upload directly to cloud storage (S3, Cloudflare R2, Cloudinary) |
+| Certificates | **PDFKit**                                                 | Generates PDF files on the server                                                                                                                                                                                          | Essential for certificates   | Puppeteer (renders HTML to PDF; heavier)                         |
 
 ### 9.10 Quality tools
 
@@ -695,7 +695,7 @@ Some words used throughout:
 - A **reference** is one document storing another document's ID, like a page number that points to another chapter. For example, a course stores `instructorId` to point to the user who teaches it.
 - An **index** is like the index at the back of a book: it lets the database find things without reading every document. Without indexes, searches get slower and slower as data grows.
 
-**Money is stored in whole cents** (`2900` means $29.00). Computers store decimals like 0.1 imprecisely, which can create rounding errors in money. Whole numbers avoid that completely. This is standard practice in payment systems, including Stripe.
+**Money is stored in whole cents** (`2900` means $29.00). Computers store decimals like 0.1 imprecisely, which can create rounding errors in money. Whole numbers avoid that completely. This is standard practice in payment systems: Razorpay counts in paise, the smallest rupee unit.
 
 ### 10.2 The collections and how they connect
 
@@ -805,7 +805,7 @@ _id, userId, lessonId, answers, scorePercent, passed, createdAt
 ```
 _id, userId, courseId, amountCents, currency,
 status: "pending" | "paid" | "refunded" | "failed",
-stripeCheckoutSessionId (unique), stripePaymentIntentId, paidAt, refundedAt
+provider, providerOrderId (unique), providerPaymentId, paidAt, refundedAt
 ```
 
 **reviews**: `_id, courseId, userId, rating (1–5), body, instructorReply, createdAt`. One per (user, course).
@@ -834,7 +834,7 @@ _Why copy the names into the certificate?_ A certificate is a record of a moment
 > 🧭 **Decision: make important operations safe to repeat ("idempotent")**
 >
 > - **What:** _idempotent_ means doing something twice gives the same result as doing it once.
-> - **Why:** your MongoDB runs as a single server. In this setup, it cannot run **transactions** (a group of changes that either all succeed or all fail together). Stripe may also deliver the same webhook twice. So instead, we design operations so that repeating them is harmless. Example: the unique `stripeCheckoutSessionId` on orders guarantees that one payment can never create two enrollments.
+> - **Why:** your MongoDB runs as a single server. In this setup, it cannot run **transactions** (a group of changes that either all succeed or all fail together). A payment can also be confirmed twice (by the browser and by the webhook). So instead, we design operations so that repeating them is harmless. Example: the unique `providerOrderId` and an atomic "pending → paid" update guarantee that one payment can never create two enrollments.
 > - **Alternative:** run MongoDB as a _replica set_ (several copies of the database), which enables transactions. MongoDB Atlas, the hosted version we would use in production, does this.
 
 ---
@@ -866,7 +866,7 @@ _Why `/v1` in every address?_ If we ever need to change the API in a way that wo
 | Learning     | enroll (free), my enrollments, player data, one lesson                                                      |
 | Progress     | save video position, mark complete, submit quiz                                                             |
 | Media        | stream video, captions, resources (all check access first)                                                  |
-| Payments     | start checkout, Stripe webhook, my orders                                                                   |
+| Payments     | start checkout, verify payment, Razorpay webhook, my orders                                                 |
 | Community    | reviews, lesson questions and answers, notes, wishlist, notifications                                       |
 | AI           | ask the tutor (the answer streams in word by word)                                                          |
 | Certificates | check by code, download PDF                                                                                 |
@@ -890,7 +890,7 @@ service       the business rules: "enroll", "complete lesson", "issue certificat
 model         the data shape, saved to and loaded from MongoDB
 ```
 
-Beside these, a `lib` folder holds **adapters**: small wrappers around outside services (storage, email, Stripe, AI, PDF).
+Beside these, a `lib` folder holds **adapters**: small wrappers around outside services (storage, email, Razorpay, AI, PDF).
 
 > 🧭 **Decision: a layered architecture**
 >
@@ -993,12 +993,12 @@ For actions that almost always succeed, like adding to the wishlist, the screen 
 
 ### Payments
 
-1. The learner clicks **Buy**. Our server creates an **order** with status `pending` and asks Stripe for a _Checkout Session_ (a one-time payment page for this order).
-2. The browser goes to Stripe's page. Card details go to Stripe only.
-3. Stripe sends a signed **webhook** to our server. We verify the signature, mark the order `paid`, and create the enrollment.
+1. The learner clicks **Buy**. Our server creates an **order** with status `pending` and a matching _Razorpay order_ (with the price from our database).
+2. Razorpay's payment window opens on our page. Card and UPI details go to Razorpay only.
+3. Razorpay hands the browser a **signature**; our server verifies it with our secret key, confirms the payment with Razorpay's API, marks the order `paid` and creates the enrollment. A signed **webhook** does the same if the browser never reports back.
 4. The learner returns to our success page, which waits a moment for the enrollment and then opens the course.
-5. **Refunds:** an admin clicks Refund → Stripe returns the money → the enrollment becomes `refunded` and access is removed.
-6. While we develop, Stripe is in **test mode**: no real money, test card number `4242 4242 4242 4242`.
+5. **Refunds:** an admin clicks Refund → Razorpay returns the money → the enrollment becomes `refunded` and access is removed.
+6. While we develop, Razorpay is in **test mode**: no real money, with Razorpay's test cards and test UPI IDs.
 
 ### Certificates
 
@@ -1028,7 +1028,7 @@ Security is not one feature; it is a set of protections, each against a specific
 | Harmful input                                                        | Every request is checked by Zod; unexpected fields are rejected; database queries are protected against **injection** (tricking the database with specially shaped input).                                                                                                                     |
 | Harmful scripts in content (**XSS**: cross-site scripting)           | Article content is cleaned with **DOMPurify** (removes anything that could run code). React also escapes text by default.                                                                                                                                                                      |
 | Watching paid content without paying                                 | Every lesson, video piece, resource and tutor request checks enrollment on the server.                                                                                                                                                                                                         |
-| Fake payment confirmations                                           | Only Stripe webhooks with a valid signature create paid enrollments.                                                                                                                                                                                                                           |
+| Fake payment confirmations                                           | Only payments with a valid Razorpay signature, confirmed with Razorpay's API, create paid enrollments.                                                                                                                                                                                         |
 | Overload or abuse                                                    | Request limits per person; size and type limits on uploads.                                                                                                                                                                                                                                    |
 | Common web attacks                                                   | Helmet adds protective settings, including a **Content Security Policy** (a list of where the page may load scripts and images from).                                                                                                                                                          |
 | Secret keys leaking                                                  | Keys live only in `.env`, never in Git and never sent to the browser.                                                                                                                                                                                                                          |
@@ -1067,13 +1067,13 @@ Security is not one feature; it is a set of protections, each against a specific
 
 **Automated tests** are small programs that use our code and check the result. They are like a checklist that runs itself in seconds. When we change something later, they tell us immediately if something else broke. Without tests, every change risks quietly breaking a feature that worked yesterday.
 
-| Level                | What it checks                                                         | Tool                             | Example                                                                              |
-| -------------------- | ---------------------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------ |
-| **Unit**             | One small piece of logic alone                                         | Vitest                           | "Progress is 50% when 2 of 4 lessons are done"                                       |
-| **API**              | The backend through real requests, with a temporary in-memory database | Supertest, mongodb-memory-server | "A learner who isn't enrolled gets 403 for a paid video"                             |
-| **Component**        | One interface piece                                                    | Vitest + Testing Library         | "The quiz shows the explanation after answering"                                     |
-| **End-to-end (E2E)** | Whole user journeys in a real browser, as a user would do them         | Playwright + axe                 | Journeys J1–J7 on desktop and phone sizes, with accessibility checks                 |
-| **Payments**         | Stripe events, including duplicates                                    | Stripe CLI                       | "One payment creates exactly one enrollment, even if Stripe sends the webhook twice" |
+| Level                | What it checks                                                         | Tool                             | Example                                                                 |
+| -------------------- | ---------------------------------------------------------------------- | -------------------------------- | ----------------------------------------------------------------------- |
+| **Unit**             | One small piece of logic alone                                         | Vitest                           | "Progress is 50% when 2 of 4 lessons are done"                          |
+| **API**              | The backend through real requests, with a temporary in-memory database | Supertest, mongodb-memory-server | "A learner who isn't enrolled gets 403 for a paid video"                |
+| **Component**        | One interface piece                                                    | Vitest + Testing Library         | "The quiz shows the explanation after answering"                        |
+| **End-to-end (E2E)** | Whole user journeys in a real browser, as a user would do them         | Playwright + axe                 | Journeys J1–J7 on desktop and phone sizes, with accessibility checks    |
+| **Payments**         | Signed payments and webhooks, including duplicates and forgeries       | Vitest with real HMAC signatures | "One payment creates exactly one enrollment, even when confirmed twice" |
 
 _Why several levels?_ Unit tests are fast and pinpoint problems precisely, but don't prove the parts work together. End-to-end tests prove the real journeys work, but are slower. Professional teams use many small tests and fewer large ones (often drawn as a "testing pyramid").
 
@@ -1105,7 +1105,7 @@ meridian/
 │        │                    payments, studio, admin, ai… (routes,
 │        │                    controller, service and tests together)
 │        ├─ middleware/       login, roles, validation, limits, errors
-│        ├─ lib/              adapters: storage, email, stripe, ai, pdf
+│        ├─ lib/              adapters: storage, email, razorpay, ai, pdf
 │        └─ scripts/          starter content, create an admin
 ├─ packages/
 │  └─ shared/                 Zod rules and types used by both apps
@@ -1129,7 +1129,7 @@ We build in phases. Each phase ends with something that **works**, plus an expla
 | **2. Catalog**                  | Categories, courses and lessons, home, explore with search and filters, course page, instructor page, starter content (✅ done)                                                          | Database models, indexes, REST APIs, data fetching                                      |
 | **3. Learning**                 | Free enrollment, course player for articles and quizzes, progress, notes, My Learning, streaks (✅ done)                                                                                 | Progress logic, server-checked quizzes, interface state                                 |
 | **4. Instructor Studio**        | Course builder, uploads (profile photos, covers, videos, captions), video streaming in the player, "Become an instructor", quiz builder, submit for review, admin review queue (✅ done) | File uploads, streaming, permissions, complex forms                                     |
-| **5. Payments**                 | Stripe Checkout, webhooks, orders, purchases, refunds                                                                                                                                    | Third-party integrations, webhooks, idempotency                                         |
+| **5. Payments**                 | Razorpay checkout, signature verification, webhooks, orders, purchases, refunds (✅ code done; live test after Razorpay setup)                                                           | Third-party integrations, webhooks, idempotency                                         |
 | **6. Community**                | Reviews, Q&A, notifications, wishlist                                                                                                                                                    | Relationships between data, counters, optimistic updates                                |
 | **7. AI tutor**                 | Grounded tutor, streaming answers, backup provider, limits                                                                                                                               | Using AI APIs safely, streaming                                                         |
 | **8. Certificates & analytics** | PDF certificates, verification page, instructor analytics, admin overview                                                                                                                | Aggregation (combining data into totals), PDF generation                                |
@@ -1147,8 +1147,7 @@ Most of what we need is already on your computer: Node.js 24, Git, and MongoDB 8
 
 | When     | What                                                                                                                                                 | Cost                 |
 | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| Phase 5  | Create a free **Stripe** account and copy its _test_ keys                                                                                            | Free (test mode)     |
-| Phase 5  | Install the free **Stripe CLI** (a command-line tool that delivers Stripe's test webhooks to your computer)                                          | Free                 |
+| Phase 5  | Create a free **Razorpay** account and generate its _test_ keys                                                                                      | Free (test mode)     |
 | Phase 7  | Nothing: your existing Gemini and Groq keys are read from your keys file inside the program and never printed                                        | Free tiers           |
 | Optional | An email account with **SMTP** (the standard way programs send email), for example a free Brevo account. Until then, emails appear in the server log | Free tier            |
 | Launch   | Accounts for hosting (for example Render), **MongoDB Atlas** (MongoDB's hosted database) and cloud file storage (for example Cloudflare R2)          | Free tiers available |
@@ -1160,7 +1159,7 @@ I will not create accounts for you. You create them, and I explain each screen.
 ## 20. Limitations and room to grow
 
 - **Video** files are stored on the server's disk in v1. That is fine for development and small sites. For many learners, we switch the storage adapter to cloud storage and use a video service such as Mux or Cloudinary for **adaptive streaming** (video quality that adjusts automatically to the viewer's connection). No pages or business logic need to change.
-- **Instructor payouts** are calculated and shown, but paid manually. Stripe Connect can automate this later.
+- **Instructor payouts** are calculated and shown, but paid manually. Razorpay Route (split payments to instructors) can automate this later.
 - **Emails** are printed in the server log until an SMTP account is added.
 - **The AI tutor** relies on free tiers. Heavy use may need a paid plan. Answers can contain mistakes, and the interface says so.
 - **Search** uses MongoDB's built-in text search: good for thousands of courses, but it does not forgive typos. For larger scale, add a dedicated search engine such as Atlas Search or Meilisearch.

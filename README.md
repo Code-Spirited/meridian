@@ -7,19 +7,19 @@ A calm, premium online learning platform, built with MongoDB, Express, React and
 
 ## Status
 
-| Phase                                                                                                  | State                             |
-| ------------------------------------------------------------------------------------------------------ | --------------------------------- |
-| 0. Foundations: project set-up, design system, light/dark mode, API health check                       | ✅ Done                           |
-| 1. Accounts: sign-up/in, sessions and devices, email links, password reset, profile, sidebar           | ✅ Done                           |
-| 2. Catalog: Explore with search and filters, course and instructor pages, 3 starter courses            | ✅ Done                           |
-| 3. Learning: free enrollment, lesson player (articles, quizzes), progress, notes, streaks, My Learning | ✅ Done                           |
-| 4. Instructor Studio: course builder, article/quiz/video editors, uploads, admin review                | ✅ Done                           |
-| 5. Payments (Stripe)                                                                                   | Next                              |
-| 6–9                                                                                                    | Planned (see ARCHITECTURE.md §18) |
+| Phase                                                                                                  | State                              |
+| ------------------------------------------------------------------------------------------------------ | ---------------------------------- |
+| 0. Foundations: project set-up, design system, light/dark mode, API health check                       | ✅ Done                            |
+| 1. Accounts: sign-up/in, sessions and devices, email links, password reset, profile, sidebar           | ✅ Done                            |
+| 2. Catalog: Explore with search and filters, course and instructor pages, 3 starter courses            | ✅ Done                            |
+| 3. Learning: free enrollment, lesson player (articles, quizzes), progress, notes, streaks, My Learning | ✅ Done                            |
+| 4. Instructor Studio: course builder, article/quiz/video editors, uploads, admin review                | ✅ Done                            |
+| 5. Payments: Razorpay checkout, verified payments, purchases, refunds                                  | ✅ Built (connect Razorpay to use) |
+| 6–9                                                                                                    | Planned (see ARCHITECTURE.md §18)  |
 
 ## Requirements
 
-- **Node.js 22.12 or newer** (developed on Node 24)
+- **Node.js 22.15 or newer** (developed on Node 24; the API uses `--use-system-ca`)
 - **MongoDB 8** running locally on port 27017 (or any MongoDB address set in `.env`)
 
 ## Getting started
