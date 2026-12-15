@@ -16,6 +16,7 @@ import {
   ProviderRequestError,
   refundPayment,
 } from '../../lib/razorpay.js';
+import { removeReviewFor } from '../community/reviews.service.js';
 import { AppError } from '../../middleware/errors.js';
 import { Course } from '../../models/course.model.js';
 import { Enrollment } from '../../models/enrollment.model.js';
@@ -184,6 +185,8 @@ async function revokeForRefund(order: OrderDocument, reason: string): Promise<vo
       { userId: order.userId, courseId: order.courseId, source: 'purchase' },
       { status: 'refunded' },
     );
+    // A review must be backed by a kept enrollment, so it goes with the refund.
+    await removeReviewFor(order.userId, order.courseId);
   }
 }
 

@@ -55,6 +55,7 @@ courseSchema.index({ status: 1, publishedAt: -1 });
 courseSchema.index({ status: 1, categoryId: 1, publishedAt: -1 });
 courseSchema.index({ status: 1, 'stats.enrollmentCount': -1 });
 courseSchema.index({ status: 1, priceCents: 1 });
+courseSchema.index({ status: 1, 'stats.ratingAvg': -1, 'stats.ratingCount': -1 });
 courseSchema.index({ status: 1, submittedAt: 1 }); // the admin review queue
 
 export type CourseFields = InferSchemaType<typeof courseSchema>;

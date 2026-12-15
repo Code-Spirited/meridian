@@ -57,3 +57,11 @@ export const sensitiveLimiter = limiter({
   limit: 10,
   message: 'Too many attempts. Please wait a few minutes and try again.',
 });
+
+/** Posting reviews, questions and answers: generous for people, a wall for spam scripts. */
+export const postingLimiter = limiter({
+  windowMinutes: 10,
+  limit: 30,
+  message: 'You’re posting very quickly. Please wait a few minutes and try again.',
+  key: (req) => (req.user?.id as string | undefined) ?? 'visitor',
+});

@@ -3,6 +3,10 @@ import type { ChangePasswordInput, SessionInfo, UpdateProfileInput } from '@meri
 import { processImage } from '../../lib/file-checks.js';
 import { hashPassword, verifyPassword } from '../../lib/password.js';
 import { deleteFile, keyFromPublicUrl, newKey, publicUrl, saveBuffer } from '../../lib/storage.js';
+import { anonymizeQaByUser } from '../community/questions.service.js';
+import { deleteReviewsByUser } from '../community/reviews.service.js';
+import { Notification } from '../../models/notification.model.js';
+import { WishlistItem } from '../../models/wishlist-item.model.js';
 import { AppError } from '../../middleware/errors.js';
 import { Session } from '../../models/session.model.js';
 import { Token } from '../../models/token.model.js';
@@ -91,6 +95,10 @@ export async function deleteAccount(userId: string, password: string) {
     Token.deleteMany({ userId }),
     deleteLearningData(userId),
     anonymizeOrders(userId),
+    deleteReviewsByUser(userId),
+    anonymizeQaByUser(userId),
+    WishlistItem.deleteMany({ userId }),
+    Notification.deleteMany({ userId }),
   ]);
   await User.deleteOne({ _id: userId });
 }

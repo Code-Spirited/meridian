@@ -6,6 +6,8 @@ import {
   Receipt,
   PenTool,
   Compass,
+  Heart,
+  MessagesSquare,
   Home,
   LogOut,
   Settings,
@@ -18,6 +20,7 @@ import { APP_NAME } from '@meridian/shared';
 import { Avatar } from '../components/ui/avatar';
 import { Logo } from '../components/ui/logo';
 import { useLogout, useMe } from '../features/auth/auth.api';
+import { NotificationsBell } from '../features/community/NotificationsBell';
 import { ThemeToggle } from '../features/theme/ThemeToggle';
 import { cn } from '../lib/cn';
 
@@ -39,6 +42,7 @@ const baseNavItems: NavItem[] = [
   { to: '/home', label: 'Home', icon: Home, end: true },
   { to: '/explore', label: 'Explore', icon: Compass },
   { to: '/learn', label: 'My Learning', icon: BookOpen, end: true },
+  { to: '/wishlist', label: 'Wishlist', icon: Heart },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
@@ -49,9 +53,11 @@ function useNavItems(): NavItem[] {
   const items = [...baseNavItems];
   const settings = items.pop()!; // keep Settings last
   if (roles.includes('instructor') || roles.includes('admin'))
-    items.push({ to: '/studio', label: 'Studio', icon: PenTool });
+    items.push({ to: '/studio', label: 'Studio', icon: PenTool, end: true });
+  if (roles.includes('instructor') || roles.includes('admin'))
+    items.push({ to: '/studio/questions', label: 'Questions', icon: MessagesSquare });
   if (roles.includes('admin')) {
-    items.push({ to: '/admin/reviews', label: 'Reviews', icon: Inbox });
+    items.push({ to: '/admin/reviews', label: 'Approvals', icon: Inbox });
     items.push({ to: '/admin/orders', label: 'Orders', icon: Receipt });
   }
   return [...items, settings];
@@ -130,6 +136,9 @@ function UserMenu() {
               <GraduationCap className="size-4 text-muted" aria-hidden /> Teach on Meridian
             </Menu.Item>
           )}
+          <Menu.Item className={itemClass} onSelect={() => navigate('/wishlist')}>
+            <Heart className="size-4 text-muted" aria-hidden /> Wishlist
+          </Menu.Item>
           <Menu.Item className={itemClass} onSelect={() => navigate('/purchases')}>
             <Receipt className="size-4 text-muted" aria-hidden /> Purchases
           </Menu.Item>
@@ -210,6 +219,7 @@ export function AppLayout() {
           </Link>
           <div className="ml-auto flex items-center gap-2">
             <ThemeToggle className="md:hidden" />
+            <NotificationsBell />
             <UserMenu />
           </div>
         </header>
@@ -224,25 +234,27 @@ export function AppLayout() {
         aria-label="Main"
         className="fixed inset-x-0 bottom-0 z-30 flex h-16 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
       >
-        {baseNavItems.map((item) => {
-          const Icon = item.icon;
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={({ isActive }) =>
-                cn(
-                  'flex flex-1 flex-col items-center justify-center gap-1 text-[11px] font-semibold',
-                  isActive ? 'text-accent-text' : 'text-muted',
-                )
-              }
-            >
-              <Icon className="size-5" strokeWidth={1.75} aria-hidden />
-              {item.label}
-            </NavLink>
-          );
-        })}
+        {baseNavItems
+          .filter((item) => item.to !== '/wishlist')
+          .map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  cn(
+                    'flex flex-1 flex-col items-center justify-center gap-1 text-[11px] font-semibold',
+                    isActive ? 'text-accent-text' : 'text-muted',
+                  )
+                }
+              >
+                <Icon className="size-5" strokeWidth={1.75} aria-hidden />
+                {item.label}
+              </NavLink>
+            );
+          })}
       </nav>
     </div>
   );

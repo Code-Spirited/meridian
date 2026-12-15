@@ -36,6 +36,7 @@ export const SORT_OPTIONS = {
   relevance: 'Best match',
   newest: 'Newest',
   popular: 'Most popular',
+  rating: 'Highest rated',
   'price-asc': 'Price: low to high',
   'price-desc': 'Price: high to low',
 } as const;

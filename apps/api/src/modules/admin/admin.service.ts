@@ -1,5 +1,6 @@
 import { isValidObjectId } from 'mongoose';
 import type { CategoryColor, CourseStatus, ReviewQueueItem } from '@meridian/shared';
+import { notify } from '../community/notifications.service.js';
 import { AppError } from '../../middleware/errors.js';
 import { Course } from '../../models/course.model.js';
 
@@ -63,6 +64,11 @@ export async function approveCourse(courseId: string): Promise<void> {
   course.publishedAt ??= new Date();
   course.reviewNote = '';
   await course.save();
+  await notify(course.instructorId, 'course_approved', {
+    title: `“${course.title}” is live`,
+    body: 'Your course was approved and learners can now find it.',
+    link: `/courses/${course.slug}`,
+  });
 }
 
 export async function rejectCourse(courseId: string, note: string): Promise<void> {
@@ -70,4 +76,9 @@ export async function rejectCourse(courseId: string, note: string): Promise<void
   course.status = 'rejected';
   course.reviewNote = note;
   await course.save();
+  await notify(course.instructorId, 'course_rejected', {
+    title: `“${course.title}” needs changes`,
+    body: note,
+    link: `/studio/courses/${course.id as string}/publish`,
+  });
 }

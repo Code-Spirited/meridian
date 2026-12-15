@@ -128,6 +128,7 @@ export async function listCourses(query: CatalogQuery): Promise<CourseListRespon
     relevance: query.q ? { score: { $meta: 'textScore' }, publishedAt: -1 } : { publishedAt: -1 },
     newest: { publishedAt: -1 },
     popular: { 'stats.enrollmentCount': -1, publishedAt: -1 },
+    rating: { 'stats.ratingAvg': -1, 'stats.ratingCount': -1, publishedAt: -1 },
     'price-asc': { priceCents: 1, publishedAt: -1 },
     'price-desc': { priceCents: -1, publishedAt: -1 },
   };

@@ -12,3 +12,4 @@ export * from './catalog.js';
 export * from './learning.js';
 export * from './studio.js';
 export * from './payments.js';
+export * from './community.js';

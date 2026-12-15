@@ -23,6 +23,9 @@ import { Button, buttonStyles } from '../../components/ui/button';
 import { FullPageLoader, Spinner } from '../../components/ui/loader';
 import { Markdown } from '../../components/ui/markdown';
 import { useMe } from '../../features/auth/auth.api';
+import { ReviewsSection } from '../../features/community/ReviewsSection';
+import { WishlistToggleButton } from '../../features/community/WishlistButton';
+import { Stars } from '../../components/ui/stars';
 import { useCourse } from '../../features/catalog/catalog.api';
 import { useEnroll, usePlayerOutline } from '../../features/learning/learning.api';
 import { useBuyCourse, useConfig } from '../../features/payments/payments.api';
@@ -342,6 +345,9 @@ function EnrollCard({ course }: { course: CourseDetail }) {
           {formatPrice(course.priceCents, course.currency)}
         </p>
         <EnrollAction course={course} />
+        <div className="mt-2">
+          <WishlistToggleButton course={course} />
+        </div>
         <h2 className="mt-6 text-sm font-semibold text-ink">This course includes</h2>
         <ul className="mt-3 space-y-2.5">
           {includes.map(({ icon: Icon, text }) => (
@@ -393,6 +399,19 @@ export function CoursePage() {
           {course.subtitle}
         </p>
         <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+          {course.ratingCount > 0 && course.ratingAvg !== null && (
+            <li>
+              <a href="#reviews" className="inline-flex items-center gap-2 hover:text-ink">
+                <span className="font-bold text-ink tabular-nums">
+                  {course.ratingAvg.toFixed(1)}
+                </span>
+                <Stars value={course.ratingAvg} />
+                <span className="underline-offset-2 hover:underline">
+                  {course.ratingCount} {course.ratingCount === 1 ? 'review' : 'reviews'}
+                </span>
+              </a>
+            </li>
+          )}
           <li className="inline-flex items-center gap-2">
             <BarChart3 className="size-4" aria-hidden /> {levelLabel[course.level]}
           </li>
@@ -491,6 +510,8 @@ export function CoursePage() {
             </div>
           </Link>
         </Section>
+
+        <ReviewsSection course={course} />
       </div>
     </article>
   );

@@ -721,7 +721,7 @@ _id, name, email (unique), passwordHash,
 roles: ["learner"] or ["learner","instructor"] or including "admin",
 avatarUrl, headline, bio, links,
 emailVerifiedAt, status: "active" | "suspended",
-wishlist: [courseId],
+wishlist: [courseId],   (built instead as its own `wishlistitems` collection: see docs/learning/phase-6-community.md §3)
 stats: { streakDays, longestStreak, lastActiveDate, minutesLearned },
 createdAt, updatedAt
 ```
@@ -1129,8 +1129,8 @@ We build in phases. Each phase ends with something that **works**, plus an expla
 | **2. Catalog**                  | Categories, courses and lessons, home, explore with search and filters, course page, instructor page, starter content (✅ done)                                                          | Database models, indexes, REST APIs, data fetching                                      |
 | **3. Learning**                 | Free enrollment, course player for articles and quizzes, progress, notes, My Learning, streaks (✅ done)                                                                                 | Progress logic, server-checked quizzes, interface state                                 |
 | **4. Instructor Studio**        | Course builder, uploads (profile photos, covers, videos, captions), video streaming in the player, "Become an instructor", quiz builder, submit for review, admin review queue (✅ done) | File uploads, streaming, permissions, complex forms                                     |
-| **5. Payments**                 | Razorpay checkout, signature verification, webhooks, orders, purchases, refunds (✅ code done; live test after Razorpay setup)                                                           | Third-party integrations, webhooks, idempotency                                         |
-| **6. Community**                | Reviews, Q&A, notifications, wishlist                                                                                                                                                    | Relationships between data, counters, optimistic updates                                |
+| **5. Payments**                 | Razorpay checkout, signature verification, webhooks, orders, purchases, refunds (✅ done; live test-mode purchase verified)                                                              | Third-party integrations, webhooks, idempotency                                         |
+| **6. Community**                | Reviews, Q&A, notifications, wishlist ✅                                                                                                                                                 | Relationships between data, counters, optimistic updates                                |
 | **7. AI tutor**                 | Grounded tutor, streaming answers, backup provider, limits                                                                                                                               | Using AI APIs safely, streaming                                                         |
 | **8. Certificates & analytics** | PDF certificates, verification page, instructor analytics, admin overview                                                                                                                | Aggregation (combining data into totals), PDF generation                                |
 | **9. Quality & launch**         | Full journey tests, accessibility audit, performance pass, documentation, deployment guide                                                                                               | Testing, auditing, deployment                                                           |

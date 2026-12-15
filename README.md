@@ -15,7 +15,8 @@ A calm, premium online learning platform, built with MongoDB, Express, React and
 | 3. Learning: free enrollment, lesson player (articles, quizzes), progress, notes, streaks, My Learning | ✅ Done                            |
 | 4. Instructor Studio: course builder, article/quiz/video editors, uploads, admin review                | ✅ Done                            |
 | 5. Payments: Razorpay checkout, verified payments, purchases, refunds                                  | ✅ Built (connect Razorpay to use) |
-| 6–9                                                                                                    | Planned (see ARCHITECTURE.md §18)  |
+| 6. Community: reviews and ratings, wishlist, lesson Q&A, notifications, instructor questions inbox     | ✅ Done                            |
+| 7–9                                                                                                    | Planned (see ARCHITECTURE.md §18)  |
 
 ## Requirements
 

@@ -19,6 +19,7 @@ import { flattenLessons } from '../../features/learning/next-lesson';
 import { CourseCompleteDialog } from '../../features/learning/player/CourseCompleteDialog';
 import { CurriculumNav } from '../../features/learning/player/CurriculumNav';
 import { NotesPanel } from '../../features/learning/player/NotesPanel';
+import { QuestionsPanel } from '../../features/community/QuestionsPanel';
 import { QuizLesson } from '../../features/learning/player/QuizLesson';
 import { VideoLesson } from '../../features/learning/player/VideoLesson';
 import { ThemeToggle } from '../../features/theme/ThemeToggle';
@@ -359,6 +360,9 @@ function PlayerBody({
             </nav>
 
             {data?.access === 'enrolled' && <NotesPanel slug={slug} lessonId={lessonId} />}
+            {(data?.access === 'enrolled' || data?.access === 'staff') && (
+              <QuestionsPanel slug={slug} lessonId={lessonId} />
+            )}
           </div>
         </main>
 

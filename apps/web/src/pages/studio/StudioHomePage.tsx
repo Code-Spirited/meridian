@@ -1,11 +1,11 @@
-import { Plus } from 'lucide-react';
+import { MessagesSquare, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { formatDuration } from '@meridian/shared';
 import { CourseCover } from '../../components/course/CourseCover';
 import { StatusBadge } from '../../components/course/StatusBadge';
 import { FormAlert, TextField } from '../../components/form/fields';
-import { Button } from '../../components/ui/button';
+import { Button, buttonStyles } from '../../components/ui/button';
 import { Dialog } from '../../components/ui/dialog';
 import { Spinner } from '../../components/ui/loader';
 import { useCategories } from '../../features/catalog/catalog.api';
@@ -111,9 +111,14 @@ export function StudioHomePage() {
           <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">Studio</h1>
           <p className="mt-2 text-muted">Build, improve and publish your courses.</p>
         </div>
-        <Button onClick={() => setOpen(true)}>
-          <Plus className="size-4" aria-hidden /> New course
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Link to="/studio/questions" className={buttonStyles('secondary')}>
+            <MessagesSquare className="size-4" aria-hidden /> Learner questions
+          </Link>
+          <Button onClick={() => setOpen(true)}>
+            <Plus className="size-4" aria-hidden /> New course
+          </Button>
+        </div>
       </header>
 
       {isError ? (

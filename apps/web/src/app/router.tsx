@@ -19,6 +19,9 @@ import { MyLearningPage } from '../pages/learn/MyLearningPage';
 import { OrdersPage } from '../pages/admin/OrdersPage';
 import { ReviewQueuePage } from '../pages/admin/ReviewQueuePage';
 import { PurchasesPage } from '../pages/payments/PurchasesPage';
+import { NotificationsPage } from '../pages/community/NotificationsPage';
+import { WishlistPage } from '../pages/community/WishlistPage';
+import { StudioQuestionsPage } from '../pages/studio/StudioQuestionsPage';
 import { CourseCurriculumPage } from '../pages/studio/CourseCurriculumPage';
 import { CourseDetailsPage } from '../pages/studio/CourseDetailsPage';
 import { CoursePublishPage } from '../pages/studio/CoursePublishPage';
@@ -99,10 +102,13 @@ export const router = createBrowserRouter([
               { path: 'learn', element: <MyLearningPage /> },
               { path: 'teach', element: <TeachPage /> },
               { path: 'purchases', element: <PurchasesPage /> },
+              { path: 'wishlist', element: <WishlistPage /> },
+              { path: 'notifications', element: <NotificationsPage /> },
               {
                 element: <RequireRole roles={['instructor', 'admin']} />,
                 children: [
                   { path: 'studio', element: <StudioHomePage /> },
+                  { path: 'studio/questions', element: <StudioQuestionsPage /> },
                   {
                     path: 'studio/courses/:courseId',
                     element: <StudioCourseLayout />,
