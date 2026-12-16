@@ -5,7 +5,9 @@ import {
   Inbox,
   Receipt,
   PenTool,
+  Award,
   Compass,
+  LayoutDashboard,
   Heart,
   MessagesSquare,
   Home,
@@ -43,6 +45,7 @@ const baseNavItems: NavItem[] = [
   { to: '/explore', label: 'Explore', icon: Compass },
   { to: '/learn', label: 'My Learning', icon: BookOpen, end: true },
   { to: '/wishlist', label: 'Wishlist', icon: Heart },
+  { to: '/certificates', label: 'Certificates', icon: Award },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
@@ -57,6 +60,7 @@ function useNavItems(): NavItem[] {
   if (roles.includes('instructor') || roles.includes('admin'))
     items.push({ to: '/studio/questions', label: 'Questions', icon: MessagesSquare });
   if (roles.includes('admin')) {
+    items.push({ to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true });
     items.push({ to: '/admin/reviews', label: 'Approvals', icon: Inbox });
     items.push({ to: '/admin/orders', label: 'Orders', icon: Receipt });
   }
@@ -138,6 +142,9 @@ function UserMenu() {
           )}
           <Menu.Item className={itemClass} onSelect={() => navigate('/wishlist')}>
             <Heart className="size-4 text-muted" aria-hidden /> Wishlist
+          </Menu.Item>
+          <Menu.Item className={itemClass} onSelect={() => navigate('/certificates')}>
+            <Award className="size-4 text-muted" aria-hidden /> Certificates
           </Menu.Item>
           <Menu.Item className={itemClass} onSelect={() => navigate('/purchases')}>
             <Receipt className="size-4 text-muted" aria-hidden /> Purchases
@@ -235,7 +242,7 @@ export function AppLayout() {
         className="fixed inset-x-0 bottom-0 z-30 flex h-16 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
       >
         {baseNavItems
-          .filter((item) => item.to !== '/wishlist')
+          .filter((item) => item.to !== '/wishlist' && item.to !== '/certificates')
           .map((item) => {
             const Icon = item.icon;
             return (

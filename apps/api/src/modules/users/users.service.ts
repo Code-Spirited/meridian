@@ -7,6 +7,7 @@ import { anonymizeQaByUser } from '../community/questions.service.js';
 import { deleteReviewsByUser } from '../community/reviews.service.js';
 import { Notification } from '../../models/notification.model.js';
 import { WishlistItem } from '../../models/wishlist-item.model.js';
+import { deleteCertificatesByUser } from '../certificates/certificates.service.js';
 import { deleteTutorUsage } from '../tutor/tutor.service.js';
 import { AppError } from '../../middleware/errors.js';
 import { Session } from '../../models/session.model.js';
@@ -101,6 +102,7 @@ export async function deleteAccount(userId: string, password: string) {
     WishlistItem.deleteMany({ userId }),
     Notification.deleteMany({ userId }),
     deleteTutorUsage(userId),
+    deleteCertificatesByUser(userId),
   ]);
   await User.deleteOne({ _id: userId });
 }

@@ -19,6 +19,10 @@ import { MyLearningPage } from '../pages/learn/MyLearningPage';
 import { OrdersPage } from '../pages/admin/OrdersPage';
 import { ReviewQueuePage } from '../pages/admin/ReviewQueuePage';
 import { PurchasesPage } from '../pages/payments/PurchasesPage';
+import { AdminOverviewPage } from '../pages/admin/AdminOverviewPage';
+import { CertificateCheckPage } from '../pages/certificates/CertificateCheckPage';
+import { MyCertificatesPage } from '../pages/certificates/MyCertificatesPage';
+import { CourseAnalyticsPage } from '../pages/studio/CourseAnalyticsPage';
 import { NotificationsPage } from '../pages/community/NotificationsPage';
 import { WishlistPage } from '../pages/community/WishlistPage';
 import { StudioQuestionsPage } from '../pages/studio/StudioQuestionsPage';
@@ -66,6 +70,7 @@ export const router = createBrowserRouter([
           { path: 'categories/:slug', element: <CategoryPage /> },
           { path: 'courses/:slug', element: <CoursePage /> },
           { path: 'instructors/:id', element: <InstructorPage /> },
+          { path: 'certificates/:code', element: <CertificateCheckPage /> },
         ],
       },
 
@@ -103,6 +108,7 @@ export const router = createBrowserRouter([
               { path: 'teach', element: <TeachPage /> },
               { path: 'purchases', element: <PurchasesPage /> },
               { path: 'wishlist', element: <WishlistPage /> },
+              { path: 'certificates', element: <MyCertificatesPage /> },
               { path: 'notifications', element: <NotificationsPage /> },
               {
                 element: <RequireRole roles={['instructor', 'admin']} />,
@@ -116,6 +122,7 @@ export const router = createBrowserRouter([
                       { index: true, element: <Navigate to="details" replace /> },
                       { path: 'details', element: <CourseDetailsPage /> },
                       { path: 'curriculum', element: <CourseCurriculumPage /> },
+                      { path: 'analytics', element: <CourseAnalyticsPage /> },
                       { path: 'publish', element: <CoursePublishPage /> },
                     ],
                   },
@@ -128,6 +135,7 @@ export const router = createBrowserRouter([
               {
                 element: <RequireRole roles={['admin']} />,
                 children: [
+                  { path: 'admin', element: <AdminOverviewPage /> },
                   { path: 'admin/reviews', element: <ReviewQueuePage /> },
                   { path: 'admin/orders', element: <OrdersPage /> },
                 ],

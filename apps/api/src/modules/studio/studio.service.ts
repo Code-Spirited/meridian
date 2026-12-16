@@ -48,7 +48,10 @@ const lessonNotFound = () => new AppError(404, 'LESSON_NOT_FOUND', 'This lesson 
 
 const isAdmin = (user: UserDocument) => user.roles.includes('admin');
 
-async function loadOwnedCourse(user: UserDocument, courseId: string): Promise<CourseDocument> {
+export async function loadOwnedCourse(
+  user: UserDocument,
+  courseId: string,
+): Promise<CourseDocument> {
   if (!isValidObjectId(courseId)) throw courseNotFound();
   const course = await Course.findById(courseId);
   if (!course || (!course.instructorId.equals(user._id) && !isAdmin(user))) throw courseNotFound();

@@ -98,11 +98,14 @@ export interface QuizResult {
   /** null when nothing was saved (preview). */
   progress: EnrollmentInfo | null;
   courseJustCompleted: boolean;
+  certificateCode: string | null;
 }
 
 export interface CompleteLessonResponse {
   progress: EnrollmentInfo;
   courseJustCompleted: boolean;
+  /** Set when the course is complete: the code of the learner's certificate. */
+  certificateCode: string | null;
 }
 
 export const NOTE_MAX = 2000;

@@ -107,6 +107,7 @@ function PlayerBody({
   const complete = useCompleteLesson(slug);
   const visit = useMarkVisited(slug);
   const [finishedOpen, setFinishedOpen] = useState(false);
+  const [certificateCode, setCertificateCode] = useState<string | null>(null);
   const [contentsOpen, setContentsOpen] = useState(false);
   const visited = useRef<string | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -142,9 +143,16 @@ function PlayerBody({
     if (next) navigate(`/learn/${slug}/${next.id}`);
   }
 
-  function onCompleted(courseJustCompleted: boolean) {
-    if (courseJustCompleted) setFinishedOpen(true);
-    else if (next) goNext();
+  /** The course is done: celebrate, with a link to the certificate just issued. */
+  function celebrate(r: { courseJustCompleted: boolean; certificateCode: string | null }) {
+    if (!r.courseJustCompleted) return false;
+    setCertificateCode(r.certificateCode);
+    setFinishedOpen(true);
+    return true;
+  }
+
+  function onCompleted(r: { courseJustCompleted: boolean; certificateCode: string | null }) {
+    if (!celebrate(r) && next) goNext();
   }
 
   const curriculum = (onNavigate?: () => void) => (
@@ -279,7 +287,7 @@ function PlayerBody({
                       <Button
                         onClick={() =>
                           complete.mutate(lessonId, {
-                            onSuccess: (r) => onCompleted(r.courseJustCompleted),
+                            onSuccess: (r) => onCompleted(r),
                             onError: (e) =>
                               toast.error(
                                 e instanceof ApiRequestError
@@ -310,7 +318,7 @@ function PlayerBody({
                 lesson={data.lesson}
                 bestScore={data.bestScore}
                 isPreview={data.access === 'preview'}
-                onResult={(r) => r.courseJustCompleted && setFinishedOpen(true)}
+                onResult={(r) => celebrate(r)}
               />
             ) : data.lesson.type === 'video' ? (
               <VideoLesson
@@ -321,7 +329,7 @@ function PlayerBody({
                   complete.mutate(lessonId, {
                     onSuccess: (r) => {
                       toast.success('Lesson complete');
-                      if (r.courseJustCompleted) setFinishedOpen(true);
+                      celebrate(r);
                     },
                   })
                 }
@@ -424,6 +432,7 @@ function PlayerBody({
         open={finishedOpen}
         onOpenChange={setFinishedOpen}
         courseTitle={course.title}
+        certificateCode={certificateCode}
       />
     </div>
   );

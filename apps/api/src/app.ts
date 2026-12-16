@@ -12,6 +12,8 @@ import { authRouter } from './modules/auth/auth.routes.js';
 import { catalogRouter } from './modules/catalog/catalog.routes.js';
 import { communityRouter } from './modules/community/community.routes.js';
 import { tutorRouter } from './modules/tutor/tutor.routes.js';
+import { certificatesRouter } from './modules/certificates/certificates.routes.js';
+import { analyticsRouter } from './modules/analytics/analytics.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import { learningRouter } from './modules/learning/learning.routes.js';
 import { adminRouter } from './modules/admin/admin.routes.js';
@@ -77,6 +79,8 @@ export function createApp() {
   app.use(`${API_PREFIX}/auth`, authRouter);
   app.use(API_PREFIX, paymentsRouter);
   app.use(API_PREFIX, learningRouter); // before meRouter: it also serves /me/courses
+  app.use(API_PREFIX, analyticsRouter); // before the studio and admin routers
+  app.use(API_PREFIX, certificatesRouter);
   app.use(API_PREFIX, tutorRouter);
   app.use(API_PREFIX, communityRouter); // also before meRouter: /me/wishlist, /me/notifications
   app.use(`${API_PREFIX}/me`, meRouter);

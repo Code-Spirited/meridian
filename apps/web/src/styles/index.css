@@ -27,6 +27,9 @@
   --accent-text: #9a5800;
   --accent-soft: #fdf1d6;
   --ember: #e2701a;
+  /* Chart marks: saffron is too light for data on white (1.9:1), so charts use a darker step
+     of the same hue, checked with the dataviz validator (≥ 3:1, lightness band). */
+  --chart: #b87800;
   --success: #1f7a4d;
   --warning: #a25a00;
   --danger: #c0352b;
@@ -68,6 +71,7 @@
   --accent-text: #f7c04a;
   --accent-soft: #33280f;
   --ember: #f08a3c;
+  --chart: #cc8f0f;
   --success: #4cc38a;
   --warning: #f2b45a;
   --danger: #f2766b;
@@ -110,6 +114,7 @@
   --color-accent-text: var(--accent-text);
   --color-accent-soft: var(--accent-soft);
   --color-ember: var(--ember);
+  --color-chart: var(--chart);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);

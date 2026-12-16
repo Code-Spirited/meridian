@@ -22,6 +22,7 @@ export function StudioCourseLayout() {
   const tabs = [
     { to: 'details', label: 'Details' },
     { to: 'curriculum', label: 'Curriculum' },
+    { to: 'analytics', label: 'Analytics' },
     {
       to: 'publish',
       label:

@@ -7,17 +7,18 @@ A calm, premium online learning platform, built with MongoDB, Express, React and
 
 ## Status
 
-| Phase                                                                                                  | State                              |
-| ------------------------------------------------------------------------------------------------------ | ---------------------------------- |
-| 0. Foundations: project set-up, design system, light/dark mode, API health check                       | ✅ Done                            |
-| 1. Accounts: sign-up/in, sessions and devices, email links, password reset, profile, sidebar           | ✅ Done                            |
-| 2. Catalog: Explore with search and filters, course and instructor pages, 3 starter courses            | ✅ Done                            |
-| 3. Learning: free enrollment, lesson player (articles, quizzes), progress, notes, streaks, My Learning | ✅ Done                            |
-| 4. Instructor Studio: course builder, article/quiz/video editors, uploads, admin review                | ✅ Done                            |
-| 5. Payments: Razorpay checkout, verified payments, purchases, refunds                                  | ✅ Built (connect Razorpay to use) |
-| 6. Community: reviews and ratings, wishlist, lesson Q&A, notifications, instructor questions inbox     | ✅ Done                            |
-| 7. AI tutor: lesson-grounded answers that stream in, Gemini with Groq backup, daily limits             | ✅ Done (needs AI keys in `.env`)  |
-| 8–9                                                                                                    | Planned (see ARCHITECTURE.md §18)  |
+| Phase                                                                                                    | State                              |
+| -------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| 0. Foundations: project set-up, design system, light/dark mode, API health check                         | ✅ Done                            |
+| 1. Accounts: sign-up/in, sessions and devices, email links, password reset, profile, sidebar             | ✅ Done                            |
+| 2. Catalog: Explore with search and filters, course and instructor pages, 3 starter courses              | ✅ Done                            |
+| 3. Learning: free enrollment, lesson player (articles, quizzes), progress, notes, streaks, My Learning   | ✅ Done                            |
+| 4. Instructor Studio: course builder, article/quiz/video editors, uploads, admin review                  | ✅ Done                            |
+| 5. Payments: Razorpay checkout, verified payments, purchases, refunds                                    | ✅ Built (connect Razorpay to use) |
+| 6. Community: reviews and ratings, wishlist, lesson Q&A, notifications, instructor questions inbox       | ✅ Done                            |
+| 7. AI tutor: lesson-grounded answers that stream in, Gemini with Groq backup, daily limits               | ✅ Done (needs AI keys in `.env`)  |
+| 8. Certificates and analytics: PDF certificates, public check page, instructor analytics, admin overview | ✅ Done                            |
+| 9. Quality and launch                                                                                    | Planned (see ARCHITECTURE.md §18)  |
 
 ## Requirements
 

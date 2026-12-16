@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { catalogQuerySchema, formatDuration, formatPrice, readingTimeSec } from './catalog.js';
+import {
+  catalogQuerySchema,
+  formatDuration,
+  formatMoney,
+  formatPrice,
+  readingTimeSec,
+} from './catalog.js';
 
 describe('catalog helpers', () => {
   it('formats durations for people', () => {
@@ -13,6 +19,11 @@ describe('catalog helpers', () => {
     expect(formatPrice(0)).toBe('Free');
     expect(formatPrice(2900, 'USD', 'en-US')).toBe('$29');
     expect(formatPrice(2950, 'USD', 'en-US')).toBe('$29.50');
+  });
+
+  it('formats money amounts, never as "Free"', () => {
+    expect(formatMoney(0, 'INR', 'en-IN')).toBe('₹0');
+    expect(formatMoney(49_900, 'INR', 'en-IN')).toBe('₹499');
   });
 
   it('estimates reading time at about 200 words per minute', () => {

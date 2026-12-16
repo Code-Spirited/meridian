@@ -1,4 +1,4 @@
-import { PartyPopper } from 'lucide-react';
+import { Award, PartyPopper } from 'lucide-react';
 import { Link } from 'react-router';
 import { buttonStyles } from '../../../components/ui/button';
 import { Dialog } from '../../../components/ui/dialog';
@@ -8,10 +8,12 @@ export function CourseCompleteDialog({
   open,
   onOpenChange,
   courseTitle,
+  certificateCode,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   courseTitle: string;
+  certificateCode: string | null;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title="You finished the course">
@@ -25,9 +27,15 @@ export function CourseCompleteDialog({
           retake the quizzes: spaced review is one of the best ways to remember.
         </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
-          <Link to="/learn" className={buttonStyles('primary')}>
-            Go to My Learning
-          </Link>
+          {certificateCode ? (
+            <Link to={`/certificates/${certificateCode}`} className={buttonStyles('primary')}>
+              <Award className="size-4" aria-hidden /> See your certificate
+            </Link>
+          ) : (
+            <Link to="/learn" className={buttonStyles('primary')}>
+              Go to My Learning
+            </Link>
+          )}
           <Link to="/explore" className={buttonStyles('secondary')}>
             Find your next course
           </Link>

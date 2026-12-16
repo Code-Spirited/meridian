@@ -24,6 +24,7 @@ import { Note } from '../../models/note.model.js';
 import { QuizAttempt } from '../../models/quiz-attempt.model.js';
 import { User, type UserDocument } from '../../models/user.model.js';
 import { resolveKey } from '../../lib/storage.js';
+import { issueCertificate } from '../certificates/certificates.service.js';
 import { populate, toSummary, type PopulatedCourse } from '../catalog/catalog.service.js';
 
 /**
@@ -352,7 +353,11 @@ async function completeLessonInternal(
 
   if (newlyCompleted)
     await recordActivity(userId, timeZone, Math.round(lesson.durationSec / 60), 1);
-  return { progress: toEnrollmentInfo(enrollment), courseJustCompleted };
+  // The moment the course is complete, the certificate is issued (once; repeats return it).
+  const certificateCode = enrollment.completedAt
+    ? await issueCertificate(userId, course._id)
+    : null;
+  return { progress: toEnrollmentInfo(enrollment), courseJustCompleted, certificateCode };
 }
 
 /** Marks an article as done. Quizzes are completed by passing them (see submitQuiz). */
@@ -413,6 +418,7 @@ export async function submitQuiz(
 
   let progress: EnrollmentInfo | null = null;
   let courseJustCompleted = false;
+  let certificateCode: string | null = null;
   if (enrollment && userId) {
     await QuizAttempt.create({
       userId,
@@ -428,6 +434,7 @@ export async function submitQuiz(
       const outcome = await completeLessonInternal(userId, timeZone, course, lesson);
       progress = outcome.progress;
       courseJustCompleted = outcome.courseJustCompleted;
+      certificateCode = outcome.certificateCode;
     } else {
       await recordActivity(userId, timeZone, 0, 0); // practicing counts for the streak
       progress = toEnrollmentInfo((await Enrollment.findById(enrollment._id))!);
@@ -443,6 +450,7 @@ export async function submitQuiz(
     results,
     progress,
     courseJustCompleted,
+    certificateCode,
   };
 }
 

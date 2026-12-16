@@ -159,11 +159,16 @@ export function formatDuration(totalSec: number): string {
 /** "Free" or "$29" / "$29.50", in the visitor's number style. */
 export function formatPrice(priceCents: number, currency = 'USD', locale?: string): string {
   if (priceCents === 0) return 'Free';
+  return formatMoney(priceCents, currency, locale);
+}
+
+/** An amount of money, always with its currency ("₹0", not "Free"): for revenue and totals. */
+export function formatMoney(amountCents: number, currency = 'USD', locale?: string): string {
   return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency,
-    minimumFractionDigits: priceCents % 100 === 0 ? 0 : 2,
-  }).format(priceCents / 100);
+    minimumFractionDigits: amountCents % 100 === 0 ? 0 : 2,
+  }).format(amountCents / 100);
 }
 
 /** Reading time for article lessons: about 200 words per minute, at least one minute. */
