@@ -11,20 +11,8 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Meridian</title>
-    <!--
-      Theme script. It runs BEFORE the page is drawn, so a dark-mode user never sees a
-      white flash. It uses the saved choice if there is one, otherwise the device setting.
-    -->
-    <script>
-      (function () {
-        try {
-          var saved = localStorage.getItem('meridian-theme');
-          var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-          if (dark) document.documentElement.classList.add('dark');
-          document.querySelector('meta[name="theme-color"]').content = dark ? '#121110' : '#F7F5F1';
-        } catch (e) {}
-      })();
-    </script>
+    <!-- Applies light/dark before the page is drawn (no white flash). -->
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>

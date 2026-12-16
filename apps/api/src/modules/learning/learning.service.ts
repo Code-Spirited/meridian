@@ -23,7 +23,6 @@ import { Lesson } from '../../models/lesson.model.js';
 import { Note } from '../../models/note.model.js';
 import { QuizAttempt } from '../../models/quiz-attempt.model.js';
 import { User, type UserDocument } from '../../models/user.model.js';
-import { resolveKey } from '../../lib/storage.js';
 import { issueCertificate } from '../certificates/certificates.service.js';
 import { populate, toSummary, type PopulatedCourse } from '../catalog/catalog.service.js';
 
@@ -262,8 +261,8 @@ export async function getLesson(
   };
 }
 
-/** The video file for a lesson, after the same access check as the lesson itself. */
-export async function getVideoPath(
+/** The video's storage key, after the same access check as the lesson itself. */
+export async function getVideoKey(
   slug: string,
   lessonId: string,
   user?: UserDocument,
@@ -272,10 +271,10 @@ export async function getVideoPath(
   await accessFor(user, course, lesson, staff);
   if (!lesson.video?.fileKey)
     throw new AppError(404, 'VIDEO_NOT_FOUND', 'This lesson has no video yet.');
-  return resolveKey('private', lesson.video.fileKey);
+  return lesson.video.fileKey;
 }
 
-export async function getCaptionPath(
+export async function getCaptionKey(
   slug: string,
   lessonId: string,
   index: number,
@@ -286,7 +285,7 @@ export async function getCaptionPath(
   const caption = lesson.video?.captions?.[index];
   if (!caption?.fileKey)
     throw new AppError(404, 'CAPTION_NOT_FOUND', 'These captions don’t exist.');
-  return resolveKey('private', caption.fileKey);
+  return caption.fileKey;
 }
 
 /** Saves where a learner is in a video (called every few seconds while watching). */

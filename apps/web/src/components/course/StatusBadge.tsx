@@ -4,8 +4,8 @@ import { cn } from '../../lib/cn';
 const styles: Record<CourseStatus, { label: string; className: string }> = {
   draft: { label: 'Draft', className: 'bg-surface-2 text-muted' },
   in_review: { label: 'In review', className: 'bg-accent-soft text-accent-text' },
-  published: { label: 'Published', className: 'bg-success/12 text-success' },
-  rejected: { label: 'Changes requested', className: 'bg-danger/10 text-danger' },
+  published: { label: 'Published', className: 'bg-success-soft text-success' },
+  rejected: { label: 'Changes requested', className: 'bg-danger-soft text-danger' },
   archived: { label: 'Archived', className: 'bg-surface-2 text-muted' },
 };
 

@@ -76,11 +76,11 @@ export function CertificateCheckPage() {
       <article className="relative overflow-hidden rounded-card bg-surface p-8 shadow-float sm:p-12">
         <span aria-hidden className="absolute inset-y-0 left-0 w-2 bg-accent" />
         {revoked ? (
-          <p className="inline-flex items-center gap-2 rounded-full bg-danger/10 px-3 py-1.5 text-sm font-semibold text-danger">
+          <p className="inline-flex items-center gap-2 rounded-full bg-danger-soft px-3 py-1.5 text-sm font-semibold text-danger">
             <CircleAlert className="size-4" aria-hidden /> Withdrawn certificate
           </p>
         ) : (
-          <p className="inline-flex items-center gap-2 rounded-full bg-success/12 px-3 py-1.5 text-sm font-semibold text-success">
+          <p className="inline-flex items-center gap-2 rounded-full bg-success-soft px-3 py-1.5 text-sm font-semibold text-success">
             <BadgeCheck className="size-4" aria-hidden /> Verified by Meridian
           </p>
         )}

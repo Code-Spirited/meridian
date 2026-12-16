@@ -84,7 +84,9 @@ export function StudioQuestionsPage() {
                 <span
                   className={cn(
                     'rounded-full px-2.5 py-1 text-xs font-semibold',
-                    q.hasInstructorAnswer ? 'bg-success/12 text-success' : 'bg-ember/12 text-ember',
+                    q.hasInstructorAnswer
+                      ? 'bg-success-soft text-success'
+                      : 'bg-warning-soft text-warning',
                   )}
                 >
                   {q.hasInstructorAnswer ? 'Answered' : 'Needs answer'}

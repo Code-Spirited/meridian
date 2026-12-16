@@ -89,7 +89,7 @@ export function HomeDashboardPage() {
         {completed === steps.length ? (
           // Once everything is done, the checklist steps aside: a finished to-do list is clutter.
           <section className="flex items-start gap-4 self-start rounded-card bg-surface p-6 shadow-card sm:p-8">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-success/12 text-success">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-success-soft text-success">
               <Check className="size-5" strokeWidth={2.5} aria-hidden />
             </span>
             <div>

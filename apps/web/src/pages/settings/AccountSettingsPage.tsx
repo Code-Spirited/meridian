@@ -116,7 +116,7 @@ function SessionsCard() {
                   <p className="flex flex-wrap items-center gap-2 font-semibold text-ink">
                     {s.device}
                     {s.current && (
-                      <span className="rounded-full bg-success/12 px-2 py-0.5 text-xs font-semibold text-success">
+                      <span className="rounded-full bg-success-soft px-2 py-0.5 text-xs font-semibold text-success">
                         This device
                       </span>
                     )}

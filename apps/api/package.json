@@ -11,7 +11,8 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "set-role": "tsx --use-system-ca src/scripts/set-role.ts",
-    "seed": "tsx --use-system-ca src/scripts/seed.ts"
+    "seed": "tsx --use-system-ca src/scripts/seed.ts",
+    "storage:check": "tsx --use-system-ca src/scripts/check-storage.ts"
   },
   "devDependencies": {
     "@types/cookie-parser": "^1.4.10",
@@ -29,6 +30,9 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1191.0",
+    "@aws-sdk/lib-storage": "^3.1191.0",
+    "@aws-sdk/s3-request-presigner": "^3.1191.0",
     "@fontsource/noto-sans-devanagari": "^5.3.2",
     "@fontsource/plus-jakarta-sans": "^5.3.1",
     "@node-rs/argon2": "^2.2.2",

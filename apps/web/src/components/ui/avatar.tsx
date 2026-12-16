@@ -1,4 +1,5 @@
 import { cn } from '../../lib/cn';
+import { initialsOf } from '../../lib/initials';
 
 /** A person's photo, or their initials in a soft circle ("Ana Silva" → "AS"). */
 export function Avatar({
@@ -26,12 +27,7 @@ export function Avatar({
       />
     );
   }
-  const initials = name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join('');
+  const initials = initialsOf(name);
   return (
     <span
       aria-hidden
@@ -41,7 +37,7 @@ export function Avatar({
         className,
       )}
     >
-      {initials || '?'}
+      {initials}
     </span>
   );
 }

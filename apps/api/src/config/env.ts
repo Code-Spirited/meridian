@@ -1,7 +1,8 @@
 import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { z } from 'zod';
+import { PROJECT_ROOT } from './paths.js';
 
 /**
  * Configuration ("environment variables").
@@ -13,7 +14,9 @@ import { z } from 'zod';
  * Every setting is checked here at start-up. If something is missing or wrong, the server
  * stops immediately with a clear message, instead of failing in a confusing way later.
  */
-const rootEnvFile = fileURLToPath(new URL('../../../../.env', import.meta.url));
+// The project-root .env. Hosting platforms set real environment variables instead, and
+// those always win over the file.
+const rootEnvFile = join(PROJECT_ROOT, '.env');
 if (process.env.NODE_ENV !== 'test' && existsSync(rootEnvFile)) {
   process.loadEnvFile(rootEnvFile);
 }
@@ -35,7 +38,11 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   MONGODB_URI: z.string().startsWith('mongodb').default('mongodb://127.0.0.1:27017/meridian'),
   /** Where the website is served from. Used for security checks and links in emails. */
-  APP_ORIGIN: z.url().default('http://localhost:5173'),
+  /**
+   * The site's public address (used in emails, certificate links and the sitemap).
+   * On Render it defaults to the address Render gives the service (RENDER_EXTERNAL_URL).
+   */
+  APP_ORIGIN: z.url().default(process.env.RENDER_EXTERNAL_URL ?? 'http://localhost:5173'),
   /**
    * Secret used to sign login tokens. Anyone who knows it could create valid logins,
    * so it must be long, random and private. Required in production.
@@ -49,6 +56,26 @@ const envSchema = z.object({
   RAZORPAY_KEY_SECRET: optional(z.string().min(10)),
   /** Optional: secret for Razorpay webhooks (needs a public address, so mainly in production). */
   RAZORPAY_WEBHOOK_SECRET: optional(z.string().min(6)),
+  /**
+   * File storage in the cloud (Backblaze B2, or any S3-compatible service). All four empty =
+   * files stay in the local storage/ folder (fine on your computer; NOT on hosts whose disk
+   * is wiped on restart). B2's endpoint looks like https://s3.eu-central-003.backblazeb2.com
+   */
+  S3_ENDPOINT: optional(z.url()),
+  S3_BUCKET: optional(z.string().min(3)),
+  S3_ACCESS_KEY_ID: optional(z.string().min(8)),
+  S3_SECRET_ACCESS_KEY: optional(z.string().min(16)),
+  /** The storage region: B2 uses the middle of its endpoint (e.g. "eu-central-003"). */
+  S3_REGION: withDefault('auto'),
+  /**
+   * The most Meridian will ever store, in megabytes. Uploads that would go over it are
+   * refused. 8 GB leaves a safety margin below free plans such as Backblaze B2's 10 GB.
+   */
+  STORAGE_BUDGET_MB: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .default(8 * 1024),
   /** AI tutor: Google Gemini key (tried first). Empty = Gemini not used. */
   GEMINI_API_KEY: optional(z.string().min(20)),
   /** AI tutor: Groq key (the backup). With neither key, the tutor is switched off. */
@@ -66,6 +93,20 @@ const parsed = envSchema.safeParse({
 });
 if (!parsed.success) {
   console.error('❌ Invalid configuration:\n' + z.prettifyError(parsed.error));
+  process.exit(1);
+}
+
+// Cloud storage needs all four settings: half a configuration would fail on the first upload.
+const s3Settings = [
+  parsed.data.S3_ENDPOINT,
+  parsed.data.S3_BUCKET,
+  parsed.data.S3_ACCESS_KEY_ID,
+  parsed.data.S3_SECRET_ACCESS_KEY,
+];
+if (s3Settings.some(Boolean) && !s3Settings.every(Boolean)) {
+  console.error(
+    '❌ Cloud storage needs all four settings: S3_ENDPOINT, S3_BUCKET, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY.',
+  );
   process.exit(1);
 }
 
@@ -92,3 +133,4 @@ export const isProduction = env.NODE_ENV === 'production';
 /** Payments work when both Razorpay keys are present. */
 export const paymentsEnabled = Boolean(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET);
 export const tutorEnabled = Boolean(env.GEMINI_API_KEY || env.GROQ_API_KEY);
+export const cloudStorage = Boolean(env.S3_ENDPOINT && env.S3_BUCKET);

@@ -1,53 +1,33 @@
+import type { ComponentType } from 'react';
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
+import { FullPageLoader } from '../components/ui/loader';
 import { GuestOnly, RequireAuth, RequireRole } from '../features/auth/guards';
 import { AppLayout } from '../layouts/AppLayout';
 import { AuthLayout } from '../layouts/AuthLayout';
 import { ContentLayout } from '../layouts/ContentLayout';
-import { AppRoot } from './AppRoot';
 import { PublicLayout } from '../layouts/PublicLayout';
-import { HomeDashboardPage } from '../pages/app/HomeDashboardPage';
-import { ForgotPasswordPage } from '../pages/auth/ForgotPasswordPage';
-import { LoginPage } from '../pages/auth/LoginPage';
-import { ResetPasswordPage } from '../pages/auth/ResetPasswordPage';
-import { SignupPage } from '../pages/auth/SignupPage';
-import { VerifyEmailPage } from '../pages/auth/VerifyEmailPage';
-import { CategoryPage } from '../pages/catalog/CategoryPage';
-import { CoursePage } from '../pages/catalog/CoursePage';
-import { ExplorePage } from '../pages/catalog/ExplorePage';
-import { InstructorPage } from '../pages/catalog/InstructorPage';
-import { MyLearningPage } from '../pages/learn/MyLearningPage';
-import { OrdersPage } from '../pages/admin/OrdersPage';
-import { ReviewQueuePage } from '../pages/admin/ReviewQueuePage';
-import { PurchasesPage } from '../pages/payments/PurchasesPage';
-import { AdminOverviewPage } from '../pages/admin/AdminOverviewPage';
-import { CertificateCheckPage } from '../pages/certificates/CertificateCheckPage';
-import { MyCertificatesPage } from '../pages/certificates/MyCertificatesPage';
-import { CourseAnalyticsPage } from '../pages/studio/CourseAnalyticsPage';
-import { NotificationsPage } from '../pages/community/NotificationsPage';
-import { WishlistPage } from '../pages/community/WishlistPage';
-import { StudioQuestionsPage } from '../pages/studio/StudioQuestionsPage';
-import { CourseCurriculumPage } from '../pages/studio/CourseCurriculumPage';
-import { CourseDetailsPage } from '../pages/studio/CourseDetailsPage';
-import { CoursePublishPage } from '../pages/studio/CoursePublishPage';
-import { LessonEditorPage } from '../pages/studio/LessonEditorPage';
-import { StudioCourseLayout } from '../pages/studio/StudioCourseLayout';
-import { StudioHomePage } from '../pages/studio/StudioHomePage';
-import { TeachPage } from '../pages/studio/TeachPage';
-import { PlayerPage } from '../pages/learn/PlayerPage';
-import { ResumePage } from '../pages/learn/ResumePage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { RootRoute } from '../pages/RootRoute';
 import { RouteErrorPage } from '../pages/RouteErrorPage';
-import { AccountSettingsPage } from '../pages/settings/AccountSettingsPage';
-import { ProfileSettingsPage } from '../pages/settings/ProfileSettingsPage';
-import { SettingsLayout } from '../pages/settings/SettingsLayout';
+import { AppRoot } from './AppRoot';
+
+/**
+ * Code splitting: each page's code is downloaded only when someone opens it. A learner never
+ * downloads the Studio or Admin pages; a visitor never downloads the lesson player.
+ * The frames (layouts), guards and error pages stay in the main file: everyone needs them.
+ *
+ * `page(() => import('…'), 'Name')` tells the router where a page lives; Vite turns each
+ * `import()` into its own small file.
+ */
+function page<M extends Record<string, unknown>>(load: () => Promise<M>, name: keyof M) {
+  return async () => ({ Component: (await load())[name] as ComponentType });
+}
 
 const publicPages: RouteObject[] = [{ index: true, element: <RootRoute /> }];
 if (import.meta.env.DEV) {
-  // "lazy": this page's code is downloaded only when someone opens it (code splitting).
   publicPages.push({
     path: 'design',
-    lazy: async () => ({ Component: (await import('../pages/DesignSystemPage')).DesignSystemPage }),
+    lazy: page(() => import('../pages/DesignSystemPage'), 'DesignSystemPage'),
   });
 }
 
@@ -58,6 +38,8 @@ export const router = createBrowserRouter([
   {
     element: <AppRoot />,
     errorElement: <RouteErrorPage />,
+    // Shown only for the very first page load, while that page's code arrives.
+    hydrateFallbackElement: <FullPageLoader />,
     children: [
       // Visitors' frame: top bar + footer
       { element: <PublicLayout />, children: publicPages },
@@ -66,11 +48,29 @@ export const router = createBrowserRouter([
       {
         element: <ContentLayout />,
         children: [
-          { path: 'explore', element: <ExplorePage /> },
-          { path: 'categories/:slug', element: <CategoryPage /> },
-          { path: 'courses/:slug', element: <CoursePage /> },
-          { path: 'instructors/:id', element: <InstructorPage /> },
-          { path: 'certificates/:code', element: <CertificateCheckPage /> },
+          {
+            path: 'explore',
+            lazy: page(() => import('../pages/catalog/ExplorePage'), 'ExplorePage'),
+          },
+          {
+            path: 'categories/:slug',
+            lazy: page(() => import('../pages/catalog/CategoryPage'), 'CategoryPage'),
+          },
+          {
+            path: 'courses/:slug',
+            lazy: page(() => import('../pages/catalog/CoursePage'), 'CoursePage'),
+          },
+          {
+            path: 'instructors/:id',
+            lazy: page(() => import('../pages/catalog/InstructorPage'), 'InstructorPage'),
+          },
+          {
+            path: 'certificates/:code',
+            lazy: page(
+              () => import('../pages/certificates/CertificateCheckPage'),
+              'CertificateCheckPage',
+            ),
+          },
         ],
       },
 
@@ -81,20 +81,35 @@ export const router = createBrowserRouter([
           {
             element: <GuestOnly />,
             children: [
-              { path: 'login', element: <LoginPage /> },
-              { path: 'signup', element: <SignupPage /> },
-              { path: 'forgot-password', element: <ForgotPasswordPage /> },
+              { path: 'login', lazy: page(() => import('../pages/auth/LoginPage'), 'LoginPage') },
+              {
+                path: 'signup',
+                lazy: page(() => import('../pages/auth/SignupPage'), 'SignupPage'),
+              },
+              {
+                path: 'forgot-password',
+                lazy: page(() => import('../pages/auth/ForgotPasswordPage'), 'ForgotPasswordPage'),
+              },
             ],
           },
           // These work whether or not someone is signed in (they arrive from an email).
-          { path: 'reset-password', element: <ResetPasswordPage /> },
-          { path: 'verify-email', element: <VerifyEmailPage /> },
+          {
+            path: 'reset-password',
+            lazy: page(() => import('../pages/auth/ResetPasswordPage'), 'ResetPasswordPage'),
+          },
+          {
+            path: 'verify-email',
+            lazy: page(() => import('../pages/auth/VerifyEmailPage'), 'VerifyEmailPage'),
+          },
         ],
       },
 
       // The course player: its own focused, full-screen layout. Visitors can open free previews.
-      { path: 'learn/:slug', element: <ResumePage /> },
-      { path: 'learn/:slug/:lessonId', element: <PlayerPage /> },
+      { path: 'learn/:slug', lazy: page(() => import('../pages/learn/ResumePage'), 'ResumePage') },
+      {
+        path: 'learn/:slug/:lessonId',
+        lazy: page(() => import('../pages/learn/PlayerPage'), 'PlayerPage'),
+      },
 
       // Signed-in frame: sidebar
       {
@@ -103,50 +118,137 @@ export const router = createBrowserRouter([
           {
             element: <AppLayout />,
             children: [
-              { path: 'home', element: <HomeDashboardPage /> },
-              { path: 'learn', element: <MyLearningPage /> },
-              { path: 'teach', element: <TeachPage /> },
-              { path: 'purchases', element: <PurchasesPage /> },
-              { path: 'wishlist', element: <WishlistPage /> },
-              { path: 'certificates', element: <MyCertificatesPage /> },
-              { path: 'notifications', element: <NotificationsPage /> },
+              {
+                path: 'home',
+                lazy: page(() => import('../pages/app/HomeDashboardPage'), 'HomeDashboardPage'),
+              },
+              {
+                path: 'learn',
+                lazy: page(() => import('../pages/learn/MyLearningPage'), 'MyLearningPage'),
+              },
+              { path: 'teach', lazy: page(() => import('../pages/studio/TeachPage'), 'TeachPage') },
+              {
+                path: 'purchases',
+                lazy: page(() => import('../pages/payments/PurchasesPage'), 'PurchasesPage'),
+              },
+              {
+                path: 'wishlist',
+                lazy: page(() => import('../pages/community/WishlistPage'), 'WishlistPage'),
+              },
+              {
+                path: 'certificates',
+                lazy: page(
+                  () => import('../pages/certificates/MyCertificatesPage'),
+                  'MyCertificatesPage',
+                ),
+              },
+              {
+                path: 'notifications',
+                lazy: page(
+                  () => import('../pages/community/NotificationsPage'),
+                  'NotificationsPage',
+                ),
+              },
               {
                 element: <RequireRole roles={['instructor', 'admin']} />,
                 children: [
-                  { path: 'studio', element: <StudioHomePage /> },
-                  { path: 'studio/questions', element: <StudioQuestionsPage /> },
+                  {
+                    path: 'studio',
+                    lazy: page(() => import('../pages/studio/StudioHomePage'), 'StudioHomePage'),
+                  },
+                  {
+                    path: 'studio/questions',
+                    lazy: page(
+                      () => import('../pages/studio/StudioQuestionsPage'),
+                      'StudioQuestionsPage',
+                    ),
+                  },
                   {
                     path: 'studio/courses/:courseId',
-                    element: <StudioCourseLayout />,
+                    lazy: page(
+                      () => import('../pages/studio/StudioCourseLayout'),
+                      'StudioCourseLayout',
+                    ),
                     children: [
                       { index: true, element: <Navigate to="details" replace /> },
-                      { path: 'details', element: <CourseDetailsPage /> },
-                      { path: 'curriculum', element: <CourseCurriculumPage /> },
-                      { path: 'analytics', element: <CourseAnalyticsPage /> },
-                      { path: 'publish', element: <CoursePublishPage /> },
+                      {
+                        path: 'details',
+                        lazy: page(
+                          () => import('../pages/studio/CourseDetailsPage'),
+                          'CourseDetailsPage',
+                        ),
+                      },
+                      {
+                        path: 'curriculum',
+                        lazy: page(
+                          () => import('../pages/studio/CourseCurriculumPage'),
+                          'CourseCurriculumPage',
+                        ),
+                      },
+                      {
+                        path: 'analytics',
+                        lazy: page(
+                          () => import('../pages/studio/CourseAnalyticsPage'),
+                          'CourseAnalyticsPage',
+                        ),
+                      },
+                      {
+                        path: 'publish',
+                        lazy: page(
+                          () => import('../pages/studio/CoursePublishPage'),
+                          'CoursePublishPage',
+                        ),
+                      },
                     ],
                   },
                   {
                     path: 'studio/courses/:courseId/lessons/:lessonId',
-                    element: <LessonEditorPage />,
+                    lazy: page(
+                      () => import('../pages/studio/LessonEditorPage'),
+                      'LessonEditorPage',
+                    ),
                   },
                 ],
               },
               {
                 element: <RequireRole roles={['admin']} />,
                 children: [
-                  { path: 'admin', element: <AdminOverviewPage /> },
-                  { path: 'admin/reviews', element: <ReviewQueuePage /> },
-                  { path: 'admin/orders', element: <OrdersPage /> },
+                  {
+                    path: 'admin',
+                    lazy: page(
+                      () => import('../pages/admin/AdminOverviewPage'),
+                      'AdminOverviewPage',
+                    ),
+                  },
+                  {
+                    path: 'admin/reviews',
+                    lazy: page(() => import('../pages/admin/ReviewQueuePage'), 'ReviewQueuePage'),
+                  },
+                  {
+                    path: 'admin/orders',
+                    lazy: page(() => import('../pages/admin/OrdersPage'), 'OrdersPage'),
+                  },
                 ],
               },
               {
                 path: 'settings',
-                element: <SettingsLayout />,
+                lazy: page(() => import('../pages/settings/SettingsLayout'), 'SettingsLayout'),
                 children: [
                   { index: true, element: <Navigate to="profile" replace /> },
-                  { path: 'profile', element: <ProfileSettingsPage /> },
-                  { path: 'account', element: <AccountSettingsPage /> },
+                  {
+                    path: 'profile',
+                    lazy: page(
+                      () => import('../pages/settings/ProfileSettingsPage'),
+                      'ProfileSettingsPage',
+                    ),
+                  },
+                  {
+                    path: 'account',
+                    lazy: page(
+                      () => import('../pages/settings/AccountSettingsPage'),
+                      'AccountSettingsPage',
+                    ),
+                  },
                 ],
               },
             ],

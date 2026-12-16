@@ -7,7 +7,7 @@ import { usePageTitle } from '../../lib/usePageTitle';
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
 const statusStyle: Partial<Record<OrderStatus, { label: string; className: string }>> = {
-  paid: { label: 'Paid', className: 'bg-success/12 text-success' },
+  paid: { label: 'Paid', className: 'bg-success-soft text-success' },
   refunded: { label: 'Refunded', className: 'bg-surface-2 text-muted' },
 };
 

@@ -4,6 +4,17 @@ import { useAdminOverview } from '../../features/analytics/analytics.api';
 import { usePageTitle } from '../../lib/usePageTitle';
 
 const n = (value: number) => value.toLocaleString();
+/** "512 KB", "1.4 GB". */
+function formatBytes(bytes: number): string {
+  const units = ['bytes', 'KB', 'MB', 'GB'];
+  let value = bytes;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit += 1;
+  }
+  return `${value.toLocaleString(undefined, { maximumFractionDigits: 1 })} ${units[unit]}`;
+}
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -58,6 +69,11 @@ export function AdminOverviewPage() {
               label="Reviews"
               value={n(data.community.reviews)}
               hint={`${n(data.community.questions)} lesson questions`}
+            />
+            <StatTile
+              label="File storage used"
+              value={`${Math.round((data.storage.usedBytes / data.storage.budgetBytes) * 100)}%`}
+              hint={`${formatBytes(data.storage.usedBytes)} of ${formatBytes(data.storage.budgetBytes)}; uploads stop at the limit`}
             />
             <StatTile
               label="Tutor questions today"

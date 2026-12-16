@@ -79,7 +79,7 @@ export function OrdersPage() {
                       className={cn(
                         'rounded-full px-2.5 py-1 text-xs font-semibold',
                         o.status === 'paid'
-                          ? 'bg-success/12 text-success'
+                          ? 'bg-success-soft text-success'
                           : 'bg-surface-2 text-muted',
                       )}
                     >

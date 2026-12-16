@@ -1,9 +1,13 @@
 import { randomUUID } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import cookieParser from 'cookie-parser';
 import express from 'express';
 import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
 import { API_PREFIX } from '@meridian/shared';
+import { env, isProduction } from './config/env.js';
 import { logger } from './lib/logger.js';
 import { authenticate } from './middleware/auth.js';
 import { errorHandler, notFound } from './middleware/errors.js';
@@ -19,8 +23,9 @@ import { learningRouter } from './modules/learning/learning.routes.js';
 import { adminRouter } from './modules/admin/admin.routes.js';
 import { paymentsRouter, razorpayWebhookRouter } from './modules/payments/payments.routes.js';
 import { studioRouter } from './modules/studio/studio.routes.js';
-import { PUBLIC_ROOT, PUBLIC_URL_PREFIX } from './lib/storage.js';
+import { publicFiles, PUBLIC_URL_PREFIX } from './lib/storage.js';
 import { meRouter } from './modules/users/users.routes.js';
+import { seoRouter } from './modules/seo/seo.routes.js';
 
 /**
  * Builds the Express application: the chain of "middleware" every request passes through,
@@ -34,19 +39,36 @@ export function createApp() {
   app.set('trust proxy', 1);
 
   // 1. Security headers (and hides the "X-Powered-By: Express" header).
-  app.use(helmet());
-
-  // Public files (course covers, profile photos). Their names are random and never reused,
-  // so browsers may cache them for a year ("immutable").
+  //    Content-Security-Policy lists where the page may load code, frames and data from.
+  //    Everything is our own site, except Razorpay's payment window (*.razorpay.com).
   app.use(
-    PUBLIC_URL_PREFIX,
-    express.static(PUBLIC_ROOT, {
-      immutable: true,
-      maxAge: '365d',
-      index: false,
-      dotfiles: 'deny',
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          'default-src': ["'self'"],
+          'script-src': ["'self'", 'https://*.razorpay.com'],
+          'frame-src': ["'self'", 'https://*.razorpay.com'],
+          'connect-src': ["'self'", 'https://*.razorpay.com'],
+          'img-src': ["'self'", 'data:', 'blob:', 'https://*.razorpay.com'],
+          // Videos in the cloud play from signed links to the storage service itself.
+          'media-src': [
+            "'self'",
+            'blob:',
+            ...(env.S3_ENDPOINT ? [new URL(env.S3_ENDPOINT).origin] : []),
+          ],
+          'style-src': ["'self'", "'unsafe-inline'"], // React's style={…} attributes
+          'font-src': ["'self'", 'data:'],
+          'object-src': ["'none'"],
+          'base-uri': ["'self'"],
+          'form-action': ["'self'"],
+          'frame-ancestors': ["'self'"],
+        },
+      },
     }),
   );
+
+  // Public files (course covers, profile photos): from the local folder or the cloud bucket.
+  app.use(PUBLIC_URL_PREFIX, publicFiles());
 
   // 2. Request logging, with an ID per request so one request can be traced in the logs.
   app.use(
@@ -87,8 +109,26 @@ export function createApp() {
   app.use(API_PREFIX, catalogRouter);
   app.use(`${API_PREFIX}/studio`, studioRouter);
   app.use(`${API_PREFIX}/admin`, adminRouter);
+  app.use(seoRouter); // /robots.txt and /sitemap.xml, at the site's root
 
-  // 7. Nothing matched → 404. Any error → one standard error shape.
+  // 7. In production, this same server also sends the website (one service to host).
+  //    Built files have a fingerprint in their name, so browsers may keep them for a year;
+  //    index.html is never cached, so a new release reaches everyone immediately.
+  const webDist = fileURLToPath(new URL('../../web/dist', import.meta.url));
+  if (isProduction && existsSync(webDist)) {
+    app.use(
+      '/assets',
+      express.static(join(webDist, 'assets'), { immutable: true, maxAge: '365d', index: false }),
+    );
+    app.use(express.static(webDist, { index: false, maxAge: '1h' }));
+    // Every other page address (/courses/…, /learn/…) gets the app, which shows the right page.
+    app.get(/^(?!\/api\/|\/media\/).*/, (_req, res) => {
+      res.setHeader('Cache-Control', 'no-cache');
+      res.sendFile(join(webDist, 'index.html'));
+    });
+  }
+
+  // 8. Nothing matched → 404. Any error → one standard error shape.
   app.use(notFound);
   app.use(errorHandler);
 

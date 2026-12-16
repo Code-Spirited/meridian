@@ -306,7 +306,7 @@ export function QuestionsPanel({ slug, lessonId }: { slug: string; lessonId: str
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     {q.hasInstructorAnswer && (
-                      <span className="hidden rounded-full bg-success/12 px-2 py-0.5 text-xs font-semibold text-success sm:inline">
+                      <span className="hidden rounded-full bg-success-soft px-2 py-0.5 text-xs font-semibold text-success sm:inline">
                         Instructor answered
                       </span>
                     )}

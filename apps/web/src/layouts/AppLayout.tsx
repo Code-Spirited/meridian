@@ -25,6 +25,7 @@ import { useLogout, useMe } from '../features/auth/auth.api';
 import { NotificationsBell } from '../features/community/NotificationsBell';
 import { ThemeToggle } from '../features/theme/ThemeToggle';
 import { cn } from '../lib/cn';
+import { initialsOf } from '../lib/initials';
 
 /**
  * The frame for signed-in users (ARCHITECTURE.md §6):
@@ -116,7 +117,13 @@ function UserMenu() {
   return (
     <Menu.Root>
       <Menu.Trigger
-        aria-label="Account menu"
+        // The spoken name starts with what's visible (the initials), so someone using voice
+        // control can say "click AS" (WCAG 2.5.3, "Label in Name").
+        aria-label={
+          user.avatarUrl
+            ? `Account menu for ${user.name}`
+            : `${initialsOf(user.name)}: account menu for ${user.name}`
+        }
         className="rounded-full ring-offset-2 ring-offset-bg transition hover:ring-2 hover:ring-line"
       >
         <Avatar name={user.name} imageUrl={user.avatarUrl} />

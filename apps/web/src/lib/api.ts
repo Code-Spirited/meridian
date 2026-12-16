@@ -1,4 +1,4 @@
-import { API_PREFIX, apiErrorSchema } from '@meridian/shared';
+import { API_PREFIX } from '@meridian/shared';
 
 /**
  * The ONE place where the website talks to the API (ARCHITECTURE.md §12.1).
@@ -55,16 +55,23 @@ export function refreshSession(): Promise<boolean> {
 }
 
 /** Turns an error answer from the API into an ApiRequestError with a human message. */
+/**
+ * Reads the API's error shape `{ error: { code, message, details? } }` with a small hand-written
+ * check rather than zod: this file loads on every page, and zod (82 KB) is only needed by forms.
+ */
 function toApiError(status: number, body: unknown): ApiRequestError {
-  const parsed = apiErrorSchema.safeParse(body);
-  return parsed.success
-    ? new ApiRequestError(
-        status,
-        parsed.data.error.code,
-        parsed.data.error.message,
-        Array.isArray(parsed.data.error.details) ? (parsed.data.error.details as FieldIssue[]) : [],
-      )
-    : new ApiRequestError(status, 'UNKNOWN_ERROR', 'Something went wrong. Please try again.');
+  const error = (
+    body as { error?: { code?: unknown; message?: unknown; details?: unknown } } | null
+  )?.error;
+  if (error && typeof error.code === 'string' && typeof error.message === 'string') {
+    return new ApiRequestError(
+      status,
+      error.code,
+      error.message,
+      Array.isArray(error.details) ? (error.details as FieldIssue[]) : [],
+    );
+  }
+  return new ApiRequestError(status, 'UNKNOWN_ERROR', 'Something went wrong. Please try again.');
 }
 
 // ─── The request function ────────────────────────────────────────────────────

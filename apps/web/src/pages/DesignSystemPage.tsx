@@ -105,7 +105,7 @@ export function DesignSystemPage() {
           <span className="rounded-full bg-surface-2 px-3 py-1 text-xs font-semibold text-muted">
             Free preview
           </span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-success/12 px-3 py-1 text-xs font-semibold text-success">
+          <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-3 py-1 text-xs font-semibold text-success">
             <Check className="size-3.5" aria-hidden /> Completed
           </span>
         </div>

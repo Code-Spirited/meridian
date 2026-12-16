@@ -31,6 +31,11 @@
      of the same hue, checked with the dataviz validator (≥ 3:1, lightness band). */
   --chart: #b87800;
   --success: #1f7a4d;
+  /* Solid soft fills for badges: tinted see-through fills changed with what was underneath and
+     dropped small text below 4.5:1 on the page background (found by the axe scan). */
+  --success-soft: #e6f2ea;
+  --danger-soft: #fbe9e7;
+  --warning-soft: #fdf0dc;
   --warning: #a25a00;
   --danger: #c0352b;
   --on-danger: #ffffff;
@@ -73,6 +78,9 @@
   --ember: #f08a3c;
   --chart: #cc8f0f;
   --success: #4cc38a;
+  --success-soft: #1a2e23;
+  --danger-soft: #3a1d1a;
+  --warning-soft: #33260f;
   --warning: #f2b45a;
   --danger: #f2766b;
   --on-danger: #1b1a17;
@@ -117,6 +125,9 @@
   --color-chart: var(--chart);
   --color-success: var(--success);
   --color-warning: var(--warning);
+  --color-success-soft: var(--success-soft);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning-soft: var(--warning-soft);
   --color-danger: var(--danger);
   --color-on-danger: var(--on-danger);
   --color-feature-from: var(--feature-from);

@@ -3,6 +3,7 @@ import { noteSchema, quizSubmissionSchema, videoPositionSchema } from '@meridian
 import { z } from 'zod';
 import { readTimeZone } from '../../lib/time-zone.js';
 import { optionalAuth, requireAuth } from '../../middleware/auth.js';
+import { sendStoredFile, signedDownloadUrl } from '../../lib/storage.js';
 import { validateBody } from '../../middleware/validate.js';
 import * as learning from './learning.service.js';
 
@@ -112,38 +113,41 @@ learningRouter.get('/me/learning-stats', requireAuth, async (req, res) => {
 });
 
 /**
- * The video itself. `sendFile` supports "range requests": the browser asks for one piece at a
- * time ("bytes 5,000,000–6,000,000"), so learners can jump anywhere without downloading the
- * whole file. Every piece passes the same access check as the lesson.
+ * The video itself, after the same access check as the lesson.
+ * - Cloud storage: a short-lived signed link straight to the file (see lib/storage.ts).
+ * - Local storage: sent by us with "range requests" (the browser asks for one piece at a time,
+ *   "bytes 5,000,000–6,000,000"), so learners can jump anywhere without downloading it all.
  */
-learningRouter.get('/learn/:slug/lessons/:lessonId/video', optionalAuth, async (req, res, next) => {
-  const path = await learning.getVideoPath(
+learningRouter.get('/learn/:slug/lessons/:lessonId/video', optionalAuth, async (req, res) => {
+  const key = await learning.getVideoKey(
     slugOf(req.params.slug),
     String(req.params.lessonId),
     req.user,
   );
-  res.setHeader('Cache-Control', 'private, max-age=3600');
-  res.sendFile(path, (err) => {
-    if (err && !res.headersSent) next(err);
-  });
+  const signed = await signedDownloadUrl('private', key);
+  if (signed) {
+    // The link stays valid for hours, but the redirect itself is never reused from a cache.
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.redirect(302, signed);
+    return;
+  }
+  await sendStoredFile(req, res, 'private', key, 'private, max-age=3600');
 });
 
 learningRouter.get(
   '/learn/:slug/lessons/:lessonId/captions/:index',
   optionalAuth,
-  async (req, res, next) => {
+  async (req, res) => {
     const index = z.coerce.number().int().min(0).parse(req.params.index);
-    const path = await learning.getCaptionPath(
+    const key = await learning.getCaptionKey(
       slugOf(req.params.slug),
       String(req.params.lessonId),
       index,
       req.user,
     );
-    res.setHeader('Cache-Control', 'private, max-age=3600');
+    // Captions are small and loaded by the <track> element, which needs them on our own site.
     res.type('text/vtt');
-    res.sendFile(path, (err) => {
-      if (err && !res.headersSent) next(err);
-    });
+    await sendStoredFile(req, res, 'private', key, 'private, max-age=3600');
   },
 );
 

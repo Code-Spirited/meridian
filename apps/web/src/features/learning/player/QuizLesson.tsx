@@ -85,7 +85,7 @@ export function QuizLesson({
           role="status"
           className={cn(
             'rounded-card p-6 focus:outline-none',
-            result.passed ? 'bg-success/10' : 'bg-warning/10',
+            result.passed ? 'bg-success-soft' : 'bg-warning/10',
           )}
         >
           <p
@@ -138,8 +138,8 @@ export function QuizLesson({
                           'flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3 text-[15px] transition-colors',
                           !outcome && selected && 'border-accent-text bg-accent-soft',
                           !outcome && !selected && 'border-line hover:bg-surface-2',
-                          showRight && 'border-success bg-success/10',
-                          showWrong && 'border-danger bg-danger/10',
+                          showRight && 'border-success bg-success-soft',
+                          showWrong && 'border-danger bg-danger-soft',
                           outcome && !showRight && !showWrong && 'border-line opacity-70',
                           outcome && 'cursor-default',
                         )}

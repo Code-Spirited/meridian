@@ -162,7 +162,7 @@ export function FormAlert({
       role={tone === 'error' ? 'alert' : 'status'}
       className={cn(
         'rounded-xl px-4 py-3 text-sm font-medium',
-        tone === 'error' ? 'bg-danger/10 text-danger' : 'bg-success/10 text-success',
+        tone === 'error' ? 'bg-danger-soft text-danger' : 'bg-success-soft text-success',
       )}
     >
       {children}

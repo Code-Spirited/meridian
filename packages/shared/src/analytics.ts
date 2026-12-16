@@ -45,4 +45,6 @@ export interface AdminOverview {
   revenue: { netCents: number; refundedCents: number; paidOrders: number };
   community: { reviews: number; questions: number };
   tutor: { questionsToday: number };
+  /** Files Meridian keeps (covers, photos, videos) against its storage budget. */
+  storage: { usedBytes: number; budgetBytes: number };
 }

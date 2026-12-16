@@ -1133,7 +1133,7 @@ We build in phases. Each phase ends with something that **works**, plus an expla
 | **6. Community**                | Reviews, Q&A, notifications, wishlist ✅                                                                                                                                                 | Relationships between data, counters, optimistic updates                                |
 | **7. AI tutor**                 | Grounded tutor, streaming answers, backup provider, limits ✅                                                                                                                            | Using AI APIs safely, streaming                                                         |
 | **8. Certificates & analytics** | PDF certificates, verification page, instructor analytics, admin overview ✅                                                                                                             | Aggregation (combining data into totals), PDF generation                                |
-| **9. Quality & launch**         | Full journey tests, accessibility audit, performance pass, documentation, deployment guide                                                                                               | Testing, auditing, deployment                                                           |
+| **9. Quality & launch**         | Full journey tests, accessibility audit, performance pass, documentation, deployment guide ✅                                                                                            | Testing, auditing, deployment                                                           |
 
 **Order change (Phase 2).** Learning now comes before the Instructor Studio. The starter courses already exist, so learners can take them as soon as the player is built, and the course page's enroll button becomes real one phase earlier. Video needs uploads, so video lessons arrive together with the Studio in Phase 4.
 
@@ -1145,12 +1145,12 @@ We build in phases. Each phase ends with something that **works**, plus an expla
 
 Most of what we need is already on your computer: Node.js 24, Git, and MongoDB 8 (running). When we reach each step, I will guide you **one action at a time**:
 
-| When     | What                                                                                                                                                 | Cost                 |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| Phase 5  | Create a free **Razorpay** account and generate its _test_ keys                                                                                      | Free (test mode)     |
-| Phase 7  | Nothing: your existing Gemini and Groq keys are read from your keys file inside the program and never printed                                        | Free tiers           |
-| Optional | An email account with **SMTP** (the standard way programs send email), for example a free Brevo account. Until then, emails appear in the server log | Free tier            |
-| Launch   | Accounts for hosting (for example Render), **MongoDB Atlas** (MongoDB's hosted database) and cloud file storage (for example Cloudflare R2)          | Free tiers available |
+| When     | What                                                                                                                                                                         | Cost                 |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| Phase 5  | Create a free **Razorpay** account and generate its _test_ keys                                                                                                              | Free (test mode)     |
+| Phase 7  | Nothing: your existing Gemini and Groq keys are read from your keys file inside the program and never printed                                                                | Free tiers           |
+| Optional | An email account with **SMTP** (the standard way programs send email), for example a free Brevo account. Until then, emails appear in the server log                         | Free tier            |
+| Launch   | Accounts for hosting (for example Render), **MongoDB Atlas** (MongoDB's hosted database) and cloud file storage (**Backblaze B2**, chosen because its caps can be set to $0) | Free tiers available |
 
 I will not create accounts for you. You create them, and I explain each screen.
 
@@ -1158,7 +1158,7 @@ I will not create accounts for you. You create them, and I explain each screen.
 
 ## 20. Limitations and room to grow
 
-- **Video** files are stored on the server's disk in v1. That is fine for development and small sites. For many learners, we switch the storage adapter to cloud storage and use a video service such as Mux or Cloudinary for **adaptive streaming** (video quality that adjusts automatically to the viewer's connection). No pages or business logic need to change.
+- **Video** files are stored in Backblaze B2 in production (the local disk during development) and played through short-lived signed links, as uploaded: one quality for everyone. On B2's free plan, downloads are capped at 1 GB a day, so YouTube lessons are the better home for most video. For many learners on slow connections, a video service such as Mux or Cloudinary adds **adaptive streaming** (video quality that adjusts automatically to the viewer's connection). Only the storage adapter and the player change; no pages or business logic.
 - **Instructor payouts** are calculated and shown, but paid manually. Razorpay Route (split payments to instructors) can automate this later.
 - **Emails** are printed in the server log until an SMTP account is added.
 - **The AI tutor** relies on free tiers. Heavy use may need a paid plan. Answers can contain mistakes, and the interface says so.

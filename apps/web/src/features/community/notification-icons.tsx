@@ -12,8 +12,8 @@ const icons = {
   question_answered: { Icon: MessageCircle, className: 'bg-accent-soft text-accent-text' },
   new_question: { Icon: HelpCircle, className: 'bg-accent-soft text-accent-text' },
   review_replied: { Icon: MessageSquareReply, className: 'bg-accent-soft text-accent-text' },
-  course_approved: { Icon: CircleCheck, className: 'bg-success/12 text-success' },
-  course_rejected: { Icon: CircleAlert, className: 'bg-danger/10 text-danger' },
+  course_approved: { Icon: CircleCheck, className: 'bg-success-soft text-success' },
+  course_rejected: { Icon: CircleAlert, className: 'bg-danger-soft text-danger' },
 } satisfies Record<NotificationType, unknown>;
 
 export function NotificationIcon({ type }: { type: NotificationType }) {

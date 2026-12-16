@@ -6,6 +6,7 @@ import {
   type CourseAnalytics,
   type LessonType,
 } from '@meridian/shared';
+import { STORAGE_BUDGET_BYTES, storageUsedBytes } from '../../lib/storage.js';
 import { Certificate } from '../../models/certificate.model.js';
 import { Course } from '../../models/course.model.js';
 import { Enrollment } from '../../models/enrollment.model.js';
@@ -186,6 +187,7 @@ export async function getAdminOverview(now = new Date()): Promise<AdminOverview>
     reviews,
     questions,
     tutorToday,
+    storageUsed,
   ] = await Promise.all([
     User.countDocuments(),
     User.countDocuments({ createdAt: trusted({ $gte: new Date(now.getTime() - 30 * DAY_MS) }) }),
@@ -203,6 +205,7 @@ export async function getAdminOverview(now = new Date()): Promise<AdminOverview>
       { $match: { day: today } },
       { $group: { _id: null, total: { $sum: '$count' } } },
     ]),
+    storageUsedBytes(),
   ]);
   const byStatus = new Map(courseCounts.map((c) => [c._id, c.count]));
   return {
@@ -217,5 +220,6 @@ export async function getAdminOverview(now = new Date()): Promise<AdminOverview>
     revenue,
     community: { reviews, questions },
     tutor: { questionsToday: tutorToday[0]?.total ?? 0 },
+    storage: { usedBytes: storageUsed, budgetBytes: STORAGE_BUDGET_BYTES },
   };
 }

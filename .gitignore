@@ -21,3 +21,7 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 storage-test/
+
+# End-to-end test output
+/test-results/
+/playwright-report/

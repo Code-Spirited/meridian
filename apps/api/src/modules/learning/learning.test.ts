@@ -139,13 +139,19 @@ describe('progress', () => {
     const agent = await enrolledAgent();
     let justCompleted = 0;
     for (const lesson of await lessonsInOrder()) {
+      // The same time zone throughout, as the real website sends it with every request.
+      // (Without it, between midnight and 05:30 in India the lessons landed on "yesterday".)
       const res =
         lesson.type === 'quiz'
           ? await agent
               .post(`/api/v1/learn/${SLUG}/lessons/${lesson._id}/quiz-attempts`)
+              .set('X-Time-Zone', 'Asia/Kolkata')
               .send({ answers: correctAnswers(lesson) })
               .expect(200)
-          : await agent.post(`/api/v1/learn/${SLUG}/lessons/${lesson._id}/complete`).expect(200);
+          : await agent
+              .post(`/api/v1/learn/${SLUG}/lessons/${lesson._id}/complete`)
+              .set('X-Time-Zone', 'Asia/Kolkata')
+              .expect(200);
       if (res.body.courseJustCompleted) justCompleted += 1;
     }
     expect(justCompleted).toBe(1);
