@@ -72,7 +72,8 @@ export function TeachPage() {
           <div className="space-y-4">
             <p className="text-ink">
               <span className="font-semibold">First, confirm your email.</span> Learners should be
-              able to trust who is behind a course. We sent a link to {user.email}.
+              able to trust who is behind a course. We sent a link to {user.email} (if it isn’t in
+              your inbox, check your spam folder).
             </p>
             <ResendVerificationButton variant="secondary" />
           </div>

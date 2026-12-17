@@ -187,6 +187,34 @@ folder, so development never uses up the free daily allowance. The keys live in 
 
 ---
 
+## 8b. Email on a free host
+
+Programs traditionally send email through **SMTP**: a direct connection to a mail server on
+ports 25, 465 or 587. Spammers abuse free servers this way, so **Render's free plan blocks
+those ports** (since September 2025). Meridian's mail code would have run fine on your
+computer and then silently sent nothing once online.
+
+The fix: send through the email service's **web API** instead, an ordinary HTTPS request
+(port 443, the same door every website uses). `lib/mailer.ts` now picks, in order:
+
+| Setting         | How mail goes out                                |
+| --------------- | ------------------------------------------------ |
+| tests           | collected in memory, so tests can read the links |
+| `BREVO_API_KEY` | Brevo's web API (production on Render)           |
+| `SMTP_URL`      | an SMTP server (hosts that allow it)             |
+| neither         | printed in the API log (your computer)           |
+
+**The sender.** Brevo's free plan works with a free address (such as Gmail) as the sender, but
+replaces it with one of its own and such emails land in spam more often. The website's
+"we sent you an email" messages therefore say to check the spam folder. A domain of your own,
+verified in Brevo, fixes this when you're ready to spend a little on it.
+
+> 🧭 **In an interview:** "Many PaaS free tiers block outbound SMTP, so transactional email
+> goes through the provider's HTTPS API; the mailer is an adapter, so the transport is a
+> setting."
+
+---
+
 ## 9. Check yourself
 
 <details><summary>Why run tests in a real browser when we already have 175 tests?</summary>

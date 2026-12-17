@@ -23,7 +23,9 @@ export function ResendVerificationButton({
       onClick={() =>
         resend.mutate(undefined, {
           onSuccess: () =>
-            toast.success('A new confirmation link is on its way. Check your inbox.'),
+            toast.success(
+              'A new confirmation link is on its way. Check your inbox, and your spam folder too.',
+            ),
           onError: (error) =>
             toast.error(
               error instanceof ApiRequestError

@@ -50,6 +50,11 @@ const envSchema = z.object({
   JWT_ACCESS_SECRET: optional(z.string().min(32)),
   /** Email server address, e.g. smtp://user:pass@smtp.example.com:587. Empty = print emails to the log. */
   SMTP_URL: optional(z.string().startsWith('smtp')),
+  /**
+   * Brevo API key (today they start with "xkeysib-"). When set, emails go through Brevo's web API
+   * instead of SMTP: needed on Render's free plan, which blocks the SMTP ports.
+   */
+  BREVO_API_KEY: optional(z.string().min(20)),
   /** Razorpay key id (public part, starts with rzp_test_ while developing). Empty = payments off. */
   RAZORPAY_KEY_ID: optional(z.string().regex(/^rzp_(test|live)_/)),
   /** Razorpay key secret (private): signs and checks payments. */

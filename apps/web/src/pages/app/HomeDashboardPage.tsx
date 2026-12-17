@@ -77,7 +77,7 @@ export function HomeDashboardPage() {
               <p className="font-semibold text-ink">Please confirm your email</p>
               <p className="text-sm text-muted">
                 Open the link we sent to <span className="font-medium text-ink">{user.email}</span>.
-                It keeps your account recoverable.
+                It keeps your account recoverable. Not there? Check your spam folder.
               </p>
             </div>
           </div>
