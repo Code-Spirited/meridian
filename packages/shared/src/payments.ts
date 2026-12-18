@@ -40,6 +40,8 @@ export interface PublicConfig {
   paymentsEnabled: boolean;
   /** 'test' = Razorpay's sandbox: checkout works fully, but no real money is charged. */
   paymentsMode: 'off' | 'test' | 'live';
+  /** Whether "Continue with Google" is set up on this server. */
+  googleSignIn: boolean;
 }
 
 /** What the browser needs to open Razorpay's payment window. Contains no secrets. */

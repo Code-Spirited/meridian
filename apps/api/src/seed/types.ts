@@ -27,6 +27,8 @@ export interface SeedCourse {
   description: string; // Markdown
   category: string; // category slug
   level: CourseLevel;
+  /** A cover picture served by the website, e.g. '/visuals/covers/<slug>.webp'. */
+  coverImage?: string;
   /** In paise (₹1 = 100). Leave out for a free course. */
   priceCents?: number;
   tags: string[];

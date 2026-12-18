@@ -39,7 +39,7 @@ export const seedCategories: {
     slug: 'communication',
     name: 'Communication',
     description: 'Writing, speaking and working with others.',
-    color: 'teal',
+    color: 'clay',
     icon: 'message-circle',
   },
   {
@@ -48,5 +48,19 @@ export const seedCategories: {
     description: 'Learning, habits and productivity.',
     color: 'sage',
     icon: 'sprout',
+  },
+  {
+    slug: 'science',
+    name: 'Science',
+    description: 'How the natural world works, and how we find out.',
+    color: 'teal',
+    icon: 'flask',
+  },
+  {
+    slug: 'literature',
+    name: 'Literature',
+    description: 'Stories, poems and the craft of reading and writing them.',
+    color: 'plum',
+    icon: 'feather',
   },
 ];

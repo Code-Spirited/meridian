@@ -27,7 +27,7 @@ export function WishlistPage() {
             <p className="mt-1 text-muted">
               Tap the heart on any course to keep it here for later.
             </p>
-            <Link to="/explore" className={cn(buttonStyles('secondary'), 'mt-6')}>
+            <Link to="/courses" className={cn(buttonStyles('secondary'), 'mt-6')}>
               Explore courses
             </Link>
           </div>

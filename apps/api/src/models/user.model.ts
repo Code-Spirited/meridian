@@ -16,6 +16,8 @@ const userSchema = new Schema(
     bio: { type: String, default: '', maxlength: 1000 },
     avatarUrl: { type: String, default: null },
     emailVerifiedAt: { type: Date, default: null },
+    /** Set when the account is linked to a Google account ("Continue with Google"). */
+    googleId: { type: String, default: undefined, unique: true, sparse: true },
     status: { type: String, enum: ['active', 'suspended'], default: 'active' },
   },
   { timestamps: true },

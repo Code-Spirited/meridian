@@ -29,14 +29,19 @@ const api = (page: Page) => {
 };
 
 test.describe('J1 · a visitor looks around', () => {
-  test('home → search → course → free preview, all accessible', async ({ page }) => {
+  test('home → courses → search → course → free preview, all accessible', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expectAccessible(page, 'the home page');
 
+    await page
+      .getByRole('navigation', { name: 'Main' })
+      .getByRole('link', { name: 'Courses' })
+      .click();
+    await expect(page).toHaveURL(/\/courses/);
     await page.getByRole('searchbox').first().fill('web');
     await page.getByRole('searchbox').first().press('Enter');
-    await expect(page).toHaveURL(/\/explore\?q=web/);
+    await expect(page).toHaveURL(/\/courses\?q=web/);
     await expect(page.getByRole('link', { name: /How the Web Works/ }).first()).toBeVisible();
     await expectAccessible(page, 'Explore with a search');
 
@@ -245,7 +250,7 @@ test.describe('J6 + J7 · an instructor publishes, an admin approves', () => {
     // The instructor is told, and the course is live for everyone.
     await page.goto('/notifications');
     await expect(page.getByText(`“${title}” is live`)).toBeVisible();
-    await page.goto(`/explore?q=${encodeURIComponent('Kitchen Science')}`);
+    await page.goto(`/courses?q=${encodeURIComponent('Kitchen Science')}`);
     await expect(page.getByRole('link', { name: new RegExp(title) }).first()).toBeVisible();
     await page.goto(`/studio/courses/${courseId}/analytics`);
     await expect(page.getByText('New learners per week')).toBeVisible();
@@ -275,8 +280,8 @@ test.describe('Phone @phone', () => {
   test('the bottom tab bar reaches the main places', async ({ page }) => {
     await signUp(page, 'Pia Phone');
     const tabs = page.getByRole('navigation', { name: 'Main' }).last();
-    await tabs.getByRole('link', { name: 'Explore' }).click();
-    await expect(page).toHaveURL(/\/explore/);
+    await tabs.getByRole('link', { name: 'Courses' }).click();
+    await expect(page).toHaveURL(/\/courses/);
     await expectAccessible(page, 'Explore on a phone');
     await tabs.getByRole('link', { name: 'My Learning' }).click();
     await expect(page).toHaveURL(/\/learn$/);

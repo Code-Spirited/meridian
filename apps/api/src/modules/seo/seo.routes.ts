@@ -48,7 +48,7 @@ seoRouter.get('/sitemap.xml', async (_req, res) => {
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     url('/'),
-    url('/explore'),
+    url('/courses'),
     ...categories.map((c) => url(`/categories/${c.slug}`)),
     ...courses.map((c) => url(`/courses/${c.slug}`, c.updatedAt)),
     '</urlset>',

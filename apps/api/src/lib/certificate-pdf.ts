@@ -74,14 +74,16 @@ function runsOf(text: string): { script: Script; text: string }[] {
 const LATIN_FEATURES = { features: { liga: false, clig: false } as never };
 
 const COLORS = {
-  bg: '#F7F5F1',
+  bg: '#F4F6FB',
   surface: '#FFFFFF',
-  ink: '#1B1A17',
-  muted: '#6B665E',
-  line: '#ECE7DF',
-  accent: '#F5B21B',
-  accentText: '#9A5800',
-  accentSoft: '#FDF1D6',
+  ink: '#0F1430',
+  muted: '#565D78',
+  line: '#E4E7F0',
+  accent: '#FFB21E',
+  accentText: '#4338CA',
+  accentSoft: '#EEF0FF',
+  indigo: '#4F46E5',
+  indigoDeep: '#1E1B4B',
 };
 
 export interface CertificatePdfInput {
@@ -210,22 +212,29 @@ export function renderCertificatePdf(input: CertificatePdfInput): Promise<Buffer
   doc.restore();
   doc.rect(28, 28, 8, H - 56).fill(COLORS.accent); // saffron edge, like the "current page" bar
 
-  // ─── Logo ───
+  // ─── Logo: the same drawing as the site's logo and favicon (64-unit grid, scaled) ───
   const lx = 72;
   const ly = 66;
-  doc.roundedRect(lx, ly, 30, 30, 8.5).fill(COLORS.ink);
+  doc.save();
+  doc.translate(lx, ly).scale(30 / 64);
+  const tile = doc.linearGradient(0, 0, 64, 64);
+  tile.stop(0, COLORS.indigo).stop(1, COLORS.indigoDeep);
+  doc.roundedRect(0, 0, 64, 64, 15).fill(tile);
+  doc.circle(32, 19.5, 7.5).fill(COLORS.accent);
+  doc.path('M30.5 48.5C25 44.6 18 43.2 10.5 44V30.5C18 29.4 25 31 30.5 35z').fill('#FFFFFF');
   doc
-    .path(`M ${lx + 7.5} ${ly + 20.6} A 7.5 7.5 0 0 1 ${lx + 22.5} ${ly + 20.6}`)
+    .path('M33.5 48.5C39 44.6 46 43.2 53.5 44V30.5C46 29.4 39 31 33.5 35z')
+    .fillOpacity(0.8)
+    .fill('#FFFFFF');
+  doc.fillOpacity(1);
+  doc
+    .moveTo(32, 30.5)
+    .lineTo(32, 49)
     .lineWidth(2.4)
     .lineCap('round')
     .strokeColor(COLORS.accent)
     .stroke();
-  doc
-    .moveTo(lx + 15, ly + 6.6)
-    .lineTo(lx + 15, ly + 20.6)
-    .lineWidth(2.4)
-    .strokeColor(COLORS.bg)
-    .stroke();
+  doc.restore();
   drawLine(APP_NAME, lx + 40, ly + 6, 16, 'bold', COLORS.ink);
 
   const codeLabel = `Certificate no. ${input.code}`;

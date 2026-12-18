@@ -563,11 +563,15 @@ export async function listMyCourses(userId: string): Promise<MyCourse[]> {
     const done = new Set(e.completedLessonIds.map((id) => id.toString()));
     const nextId = nextLessonId(order, done, e.lastLessonId?.toString() ?? null);
     const next = nextId ? lessonById.get(nextId) : undefined;
+    // Count against the course's lessons as they are NOW: the stored percent goes stale
+    // when lessons are added or replaced after the learner finished some.
+    const completedLessonCount = order.filter((id) => done.has(id)).length;
+    const percent = order.length ? Math.round((completedLessonCount / order.length) * 100) : 0;
     return [
       {
         course: toSummary(course),
-        enrollment: toEnrollmentInfo(e),
-        completedLessonCount: order.filter((id) => done.has(id)).length,
+        enrollment: { ...toEnrollmentInfo(e), percent },
+        completedLessonCount,
         nextLesson: next ? { id: nextId!, title: next.title, type: next.type as LessonType } : null,
         lastAccessedAt: e.lastAccessedAt.toISOString(),
       },

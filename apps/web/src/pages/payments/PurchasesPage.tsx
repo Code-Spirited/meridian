@@ -26,7 +26,7 @@ export function PurchasesPage() {
         <div className="mt-8 rounded-card border border-dashed border-line px-6 py-14 text-center">
           <p className="font-bold text-ink">No purchases yet</p>
           <p className="mt-1 text-muted">Free courses don’t appear here; they’re in My Learning.</p>
-          <Link to="/explore" className={cn(buttonStyles('secondary'), 'mt-6')}>
+          <Link to="/courses" className={cn(buttonStyles('secondary'), 'mt-6')}>
             Explore courses
           </Link>
         </div>

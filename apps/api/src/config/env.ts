@@ -55,6 +55,10 @@ const envSchema = z.object({
    * instead of SMTP: needed on Render's free plan, which blocks the SMTP ports.
    */
   BREVO_API_KEY: optional(z.string().min(20)),
+  // "Continue with Google": an OAuth client from console.cloud.google.com. Without both,
+  // the Google button is hidden and only email sign-in is offered.
+  GOOGLE_CLIENT_ID: optional(z.string().min(20)),
+  GOOGLE_CLIENT_SECRET: optional(z.string().min(10)),
   /** Razorpay key id (public part, starts with rzp_test_ while developing). Empty = payments off. */
   RAZORPAY_KEY_ID: optional(z.string().regex(/^rzp_(test|live)_/)),
   /** Razorpay key secret (private): signs and checks payments. */

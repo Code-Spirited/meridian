@@ -32,15 +32,28 @@ export function CourseCard({
     <div className="relative">
       <Link
         to={`/courses/${course.slug}`}
-        className="group flex h-full flex-col rounded-card bg-surface p-3 shadow-card transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-float focus-visible:-translate-y-0.5"
+        className="group relative flex h-full flex-col overflow-hidden rounded-card bg-surface shadow-card transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-float focus-visible:-translate-y-0.5"
       >
+        {/* Free or paid, readable at a glance before anything else on the card. */}
+        <span
+          className={cn(
+            'absolute top-3 left-3 z-10 rounded-full px-2.5 py-1 text-[12px] font-bold tracking-wide shadow-sm',
+            course.priceCents === 0
+              ? 'bg-white text-success'
+              : 'bg-ink text-white dark:bg-white dark:text-[#0f1430]',
+          )}
+        >
+          {course.priceCents === 0 ? 'FREE' : formatPrice(course.priceCents, course.currency)}
+        </span>
         <CourseCover
           slug={course.slug}
           color={course.category.color}
           imageUrl={course.coverImageUrl}
+          category={course.category.slug}
+          className="rounded-none"
         />
         <div
-          className="flex flex-1 flex-col px-2 pt-4 pb-2"
+          className="flex flex-1 flex-col px-5 pt-4 pb-5"
           style={categoryStyle(course.category.color)}
         >
           <p className="text-xs font-semibold text-(--cat-fg)">{course.category.name}</p>
@@ -89,16 +102,16 @@ export function CourseCard({
           </div>
         </div>
       </Link>
-      {user && <WishlistHeart course={course} className="absolute top-5 right-5" />}
+      {user && <WishlistHeart course={course} className="absolute top-3 right-3" />}
     </div>
   );
 }
 
 export function CourseCardSkeleton() {
   return (
-    <div className="rounded-card bg-surface p-3 shadow-card" aria-hidden>
-      <div className="aspect-video animate-pulse rounded-2xl bg-surface-2" />
-      <div className="space-y-3 px-2 pt-4 pb-2">
+    <div className="overflow-hidden rounded-card bg-surface shadow-card" aria-hidden>
+      <div className="aspect-video animate-pulse bg-surface-2" />
+      <div className="space-y-3 px-5 pt-4 pb-5">
         <div className="h-3 w-24 animate-pulse rounded bg-surface-2" />
         <div className="h-5 w-4/5 animate-pulse rounded bg-surface-2" />
         <div className="h-4 w-full animate-pulse rounded bg-surface-2" />

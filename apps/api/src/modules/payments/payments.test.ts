@@ -110,6 +110,7 @@ describe('starting a checkout', () => {
     expect((await request(app).get('/api/v1/config').expect(200)).body).toEqual({
       paymentsEnabled: true,
       paymentsMode: 'test',
+      googleSignIn: false,
     });
   });
 

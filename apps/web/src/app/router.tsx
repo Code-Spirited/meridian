@@ -6,6 +6,7 @@ import { AppLayout } from '../layouts/AppLayout';
 import { AuthLayout } from '../layouts/AuthLayout';
 import { ContentLayout } from '../layouts/ContentLayout';
 import { PublicLayout } from '../layouts/PublicLayout';
+import { ExploreRedirect } from '../pages/catalog/ExploreRedirect';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { RootRoute } from '../pages/RootRoute';
 import { RouteErrorPage } from '../pages/RouteErrorPage';
@@ -24,12 +25,6 @@ function page<M extends Record<string, unknown>>(load: () => Promise<M>, name: k
 }
 
 const publicPages: RouteObject[] = [{ index: true, element: <RootRoute /> }];
-if (import.meta.env.DEV) {
-  publicPages.push({
-    path: 'design',
-    lazy: page(() => import('../pages/DesignSystemPage'), 'DesignSystemPage'),
-  });
-}
 
 /**
  * The route table (ARCHITECTURE.md §6): which address shows which page, inside which frame.
@@ -49,9 +44,10 @@ export const router = createBrowserRouter([
         element: <ContentLayout />,
         children: [
           {
-            path: 'explore',
+            path: 'courses',
             lazy: page(() => import('../pages/catalog/ExplorePage'), 'ExplorePage'),
           },
+          { path: 'explore', element: <ExploreRedirect /> },
           {
             path: 'categories/:slug',
             lazy: page(() => import('../pages/catalog/CategoryPage'), 'CategoryPage'),

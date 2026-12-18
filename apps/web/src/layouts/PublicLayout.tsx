@@ -25,38 +25,35 @@ export function PublicLayout() {
       <header className="sticky top-0 z-40 border-b border-line/70 bg-bg/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
           <Link to="/" aria-label={`${APP_NAME} home`} className="rounded-lg">
-            <Logo />
+            <Logo nameClassName="max-[420px]:hidden" />
           </Link>
           <nav aria-label="Main" className="flex items-center gap-1">
-            <NavLink
-              to="/explore"
-              className={({ isActive }) =>
-                cn(
-                  'rounded-full px-4 py-2 text-sm font-medium transition-colors hover:bg-surface-2',
-                  isActive ? 'text-ink' : 'text-muted',
-                )
-              }
-            >
-              Explore
-            </NavLink>
-            {import.meta.env.DEV && (
+            {[
+              { to: '/', label: 'Home', end: true },
+              { to: '/courses', label: 'Courses', end: false },
+            ].map((item) => (
               <NavLink
-                to="/design"
+                key={item.to}
+                to={item.to}
+                end={item.end}
                 className={({ isActive }) =>
                   cn(
-                    'rounded-full px-4 py-2 text-sm font-medium transition-colors hover:bg-surface-2 max-md:hidden',
-                    isActive ? 'text-ink' : 'text-muted',
+                    'relative rounded-lg px-2.5 py-2 text-[15px] font-medium transition-colors hover:text-ink sm:px-3.5',
+                    isActive
+                      ? 'text-ink after:absolute after:inset-x-2.5 sm:after:inset-x-3.5 after:-bottom-[13px] after:h-0.5 after:rounded-full after:bg-brand-gradient'
+                      : 'text-muted',
                   )
                 }
               >
-                Design system
+                {item.label}
               </NavLink>
-            )}
+            ))}
+            <span aria-hidden className="mx-2 h-5 w-px bg-line max-sm:hidden" />
             <ThemeToggle />
             {!isPending &&
               (user ? (
                 <Link to="/home" className={cn(buttonStyles('primary', 'sm'), 'ml-2')}>
-                  Go to my home
+                  My dashboard
                 </Link>
               ) : (
                 <>
@@ -79,12 +76,63 @@ export function PublicLayout() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-line/70">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <p className="text-[13px] text-muted">
-            © {new Date().getFullYear()} {APP_NAME}
-          </p>
-          <SystemStatus />
+      <footer className="border-t border-line bg-surface-2">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.6fr_1fr_1fr]">
+          <div>
+            <Logo />
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">
+              Short lessons, quizzes that explain every answer, and certificates you can share.
+              Learn something new today.
+            </p>
+          </div>
+          <nav aria-label="Learn">
+            <p className="eyebrow text-muted">Learn</p>
+            <ul className="mt-4 space-y-2.5 text-sm">
+              <li>
+                <Link to="/courses" className="text-ink hover:text-accent-text">
+                  All courses
+                </Link>
+              </li>
+              <li>
+                <Link to="/courses?price=free" className="text-ink hover:text-accent-text">
+                  Free courses
+                </Link>
+              </li>
+            </ul>
+          </nav>
+          <nav aria-label="Account">
+            <p className="eyebrow text-muted">Account</p>
+            <ul className="mt-4 space-y-2.5 text-sm">
+              {user ? (
+                <li>
+                  <Link to="/home" className="text-ink hover:text-accent-text">
+                    My dashboard
+                  </Link>
+                </li>
+              ) : (
+                <>
+                  <li>
+                    <Link to="/signup" className="text-ink hover:text-accent-text">
+                      Create a free account
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/login" className="text-ink hover:text-accent-text">
+                      Sign in
+                    </Link>
+                  </li>
+                </>
+              )}
+            </ul>
+          </nav>
+        </div>
+        <div className="border-t border-line">
+          <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+            <p className="font-mono text-[12px] text-muted">
+              © {new Date().getFullYear()} {APP_NAME}
+            </p>
+            <SystemStatus />
+          </div>
         </div>
       </footer>
     </div>

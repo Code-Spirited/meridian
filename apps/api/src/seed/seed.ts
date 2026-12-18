@@ -9,6 +9,8 @@ import { User } from '../models/user.model.js';
 import { recomputeCourseStats } from '../modules/catalog/course-stats.js';
 import { seedCategories } from './categories.js';
 import { gitAndGithubEssentials } from './courses/git-and-github-essentials.js';
+import { theArtOfCloseReading } from './courses/the-art-of-close-reading.js';
+import { thinkingLikeAScientist } from './courses/thinking-like-a-scientist.js';
 import { howTheWebWorks } from './courses/how-the-web-works.js';
 import { studySmarter } from './courses/study-smarter.js';
 import { visualDesignFundamentals } from './courses/visual-design-fundamentals.js';
@@ -24,6 +26,8 @@ export const starterCourses: SeedCourse[] = [
   studySmarter,
   visualDesignFundamentals,
   gitAndGithubEssentials,
+  thinkingLikeAScientist,
+  theArtOfCloseReading,
 ];
 export const TEAM_EMAIL = 'team@meridian.local';
 const SECONDS_PER_QUIZ_QUESTION = 45;
@@ -120,6 +124,7 @@ async function upsertCourse(seed: SeedCourse, instructorId: Types.ObjectId, publ
     tags: seed.tags,
     level: seed.level,
     priceCents: seed.priceCents ?? 0,
+    coverImageUrl: seed.coverImage ?? null,
     currency: PLATFORM_CURRENCY,
     outcomes: seed.outcomes,
     requirements: seed.requirements,

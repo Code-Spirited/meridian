@@ -6,9 +6,10 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const variants: Record<ButtonVariant, string> = {
-  // Saffron with dark text: the ONE main action on a screen.
+  // The signature gradient (indigo → violet → magenta) with white text: the ONE main action
+  // on a screen. On hover the gradient glides sideways, so the button feels alive.
   primary:
-    'bg-accent text-on-accent hover:bg-accent-hover shadow-[0_8px_20px_-10px_rgb(245_178_27/0.9)]',
+    'bg-button-gradient bg-[length:180%_100%] bg-left text-white hover:bg-right shadow-[0_12px_28px_-12px_rgb(124_58_237/0.75)] transition-[background-position,transform,opacity] duration-500',
   secondary: 'bg-surface text-ink border border-line hover:bg-surface-2',
   ghost: 'text-ink hover:bg-surface-2',
   danger: 'bg-danger text-on-danger hover:opacity-90',
@@ -27,8 +28,8 @@ const sizes: Record<ButtonSize, string> = {
 // eslint-disable-next-line react-refresh/only-export-components
 export function buttonStyles(variant: ButtonVariant = 'primary', size: ButtonSize = 'md') {
   return cn(
-    'inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap',
-    'transition-[background-color,transform,opacity] duration-150 active:scale-[0.98]',
+    'inline-flex items-center justify-center gap-2 rounded-xl font-semibold whitespace-nowrap',
+    'transition-[background-color,background-position,transform,opacity] duration-150 active:scale-[0.98]',
     'disabled:pointer-events-none disabled:opacity-50',
     variants[variant],
     sizes[size],

@@ -362,6 +362,7 @@ function EnrollCard({ course }: { course: CourseDetail }) {
         slug={course.slug}
         color={course.category.color}
         imageUrl={course.coverImageUrl}
+        category={course.category.slug}
       />
       <div className="px-2 pt-5 pb-2">
         <p
@@ -408,7 +409,7 @@ export function CoursePage() {
         style={categoryStyle(course.category.color)}
       >
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-muted">
-          <Link to="/explore" className="hover:text-ink hover:underline">
+          <Link to="/courses" className="hover:text-ink hover:underline">
             Explore
           </Link>
           <ChevronRight className="size-3.5" aria-hidden />

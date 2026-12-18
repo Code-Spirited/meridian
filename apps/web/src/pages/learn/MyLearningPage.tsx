@@ -52,7 +52,7 @@ export function MyLearningPage() {
           <p className="mx-auto mt-2 max-w-sm text-muted">
             Pick one of the free starter courses. Your progress will appear here.
           </p>
-          <Link to="/explore" className={cn(buttonStyles('primary'), 'mt-6')}>
+          <Link to="/courses" className={cn(buttonStyles('primary'), 'mt-6')}>
             Explore courses
           </Link>
         </div>

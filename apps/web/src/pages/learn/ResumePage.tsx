@@ -10,7 +10,7 @@ export function ResumePage() {
   const { isPending: mePending } = useMe();
   const { data, isPending, isError } = usePlayerOutline(slug, !mePending);
   if (mePending || isPending) return <FullPageLoader />;
-  if (isError || !data) return <Navigate to="/explore" replace />;
+  if (isError || !data) return <Navigate to="/courses" replace />;
   const lessonId = resumeLessonId(data.course.sections, data.enrollment);
   return <Navigate to={lessonId ? `/learn/${slug}/${lessonId}` : `/courses/${slug}`} replace />;
 }

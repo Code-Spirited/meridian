@@ -1,5 +1,4 @@
-import { ArrowRight, Check } from 'lucide-react';
-import { Link } from 'react-router';
+import { Check } from 'lucide-react';
 import { APP_NAME } from '@meridian/shared';
 import { Reveal } from '../../components/motion/Reveal';
 
@@ -21,8 +20,8 @@ const STEPS: Step[] = [
   {
     image: 'learn',
     label: 'Learn',
-    title: 'Lessons that make sense',
-    body: 'Short video lessons and clear articles, in an order that builds step by step. Learn at your own pace, and pick up exactly where you left off.',
+    title: 'Learn from lessons that click',
+    body: 'Bite-sized videos and clear, friendly articles that build on each other, step by step. Learn on your schedule and jump back in exactly where you left off.',
     points: [
       'Every course is reviewed before it goes live',
       'Stuck? Ask the AI tutor about the lesson',
@@ -32,16 +31,16 @@ const STEPS: Step[] = [
   {
     image: 'practise',
     label: 'Practise',
-    title: 'Quizzes that teach, not just test',
-    body: 'Check what stuck with a quiz after each topic. Answers come with explanations of why, so even a wrong answer teaches you something.',
+    title: 'Practise until it sticks',
+    body: 'Quick quizzes after each topic turn what you read into what you know. Answers come with the why, so even a mistake moves you forward.',
     points: ['Explanations, not just scores', 'Try again as often as you like'],
     alt: 'A glass quiz card with four answers, the correct one glowing gold with a tick.',
   },
   {
     image: 'prove',
     label: 'Prove',
-    title: 'A certificate you can share',
-    body: 'Finish a course to earn a certificate. Each one has its own public page, so anyone you share it with can check that it is genuine.',
+    title: 'Prove it to the world',
+    body: 'Finish a course and earn a certificate with your name on it. Share its public link with employers, teachers or friends: anyone can check that it’s genuine.',
     points: ['Download it as a PDF', 'A public link to verify it'],
     alt: 'A certificate of achievement with a gold sun seal and a saffron ribbon.',
   },
@@ -52,22 +51,22 @@ export function HowItWorks() {
   return (
     <section
       aria-labelledby="how-title"
-      className="overflow-x-clip mx-auto max-w-6xl px-5 py-24 sm:px-8 sm:py-32"
+      className="mx-auto max-w-6xl overflow-x-clip px-5 pt-24 sm:px-8 sm:pt-32"
     >
       <Reveal className="mx-auto max-w-2xl text-center">
-        <p className="text-[13px] font-semibold tracking-[0.18em] text-accent-text uppercase">
-          How {APP_NAME} works
-        </p>
+        <p className="eyebrow text-accent-text">How {APP_NAME} works</p>
         <h2
           id="how-title"
           className="mt-3 text-3xl font-bold tracking-tight text-balance text-ink sm:text-[42px] sm:leading-[1.1]"
         >
-          From your first lesson to your certificate
+          From curious to confident
         </h2>
-        <p className="mt-4 text-lg text-muted">Three simple steps, at your own pace.</p>
+        <p className="mt-4 text-lg text-muted">
+          Three steps between you and a new skill, and you set the pace.
+        </p>
       </Reveal>
 
-      <div className="relative mt-16 sm:mt-24">
+      <div className="relative mt-16 sm:mt-20">
         {/* The "meridian": a golden line that draws itself down the page as you scroll. */}
         <div
           aria-hidden
@@ -94,7 +93,7 @@ export function HowItWorks() {
                   variant={flip ? 'right' : 'left'}
                   className={flip ? 'lg:order-2' : undefined}
                 >
-                  <figure className="group overflow-hidden rounded-[28px] bg-[#0b0907] shadow-float ring-1 ring-black/5 dark:ring-white/10">
+                  <figure className="group overflow-hidden rounded-[6px] bg-[#0b0907] shadow-float ring-1 ring-black/5 dark:ring-white/10">
                     <div className="aspect-[16/10] overflow-hidden transition-transform duration-700 ease-out group-hover:scale-[1.03]">
                       <img
                         src={`/visuals/${step.image}-1600.webp`}
@@ -114,9 +113,7 @@ export function HowItWorks() {
                     <span className="grid size-9 place-items-center rounded-full bg-accent text-sm font-bold text-on-accent shadow-[0_0_24px_-4px_var(--accent)]">
                       {i + 1}
                     </span>
-                    <span className="text-[13px] font-semibold tracking-[0.18em] text-accent-text uppercase">
-                      {step.label}
-                    </span>
+                    <span className="eyebrow text-accent-text">{step.label}</span>
                   </div>
                   <h3 className="mt-5 text-2xl font-bold tracking-tight text-ink sm:text-[32px] sm:leading-tight">
                     {step.title}
@@ -136,19 +133,6 @@ export function HowItWorks() {
           })}
         </ol>
       </div>
-
-      <Reveal className="mt-24 flex justify-center">
-        <Link
-          to="/explore"
-          className="group inline-flex h-12 items-center gap-2 rounded-full bg-accent px-6 font-semibold text-on-accent shadow-float transition-colors hover:bg-accent-hover"
-        >
-          Find your first course
-          <ArrowRight
-            className="size-4 transition-transform group-hover:translate-x-0.5"
-            aria-hidden
-          />
-        </Link>
-      </Reveal>
     </section>
   );
 }

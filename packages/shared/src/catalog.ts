@@ -22,6 +22,7 @@ export const CATEGORY_COLORS = [
   'teal',
   'clay',
   'slate',
+  'plum',
 ] as const;
 export type CategoryColor = (typeof CATEGORY_COLORS)[number];
 

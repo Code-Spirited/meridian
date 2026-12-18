@@ -4,14 +4,14 @@ import type { Mail } from '../../lib/mailer.js';
 
 /** Email content. Each email has a plain-text version (for any email app) and an HTML version. */
 function layout(title: string, body: string, action: { label: string; url: string }): string {
-  return `<!doctype html><html><body style="margin:0;background:#F7F5F1;font-family:Helvetica,Arial,sans-serif;color:#1B1A17">
+  return `<!doctype html><html><body style="margin:0;background:#F4F6FB;font-family:Helvetica,Arial,sans-serif;color:#0F1430">
 <div style="max-width:520px;margin:0 auto;padding:40px 24px">
-<p style="font-weight:700;font-size:18px;margin:0 0 32px">${APP_NAME}</p>
-<div style="background:#fff;border-radius:20px;padding:32px">
-<h1 style="font-size:22px;margin:0 0 16px">${title}</h1>
-<p style="font-size:15px;line-height:1.6;color:#4a463f;margin:0 0 24px">${body}</p>
-<a href="${action.url}" style="display:inline-block;background:#F5B21B;color:#1B1A17;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:999px">${action.label}</a>
-<p style="font-size:13px;color:#6B665E;margin:24px 0 0">If the button doesn’t work, copy this link into your browser:<br>${action.url}</p>
+<p style="font-family:Georgia,serif;font-weight:700;font-size:20px;color:#1E1B4B;margin:0 0 32px">${APP_NAME}</p>
+<div style="background:#fff;border-radius:14px;padding:32px;border:1px solid #E4E7F0">
+<h1 style="font-family:Georgia,serif;font-size:24px;margin:0 0 16px">${title}</h1>
+<p style="font-size:15px;line-height:1.6;color:#3F4561;margin:0 0 24px">${body}</p>
+<a href="${action.url}" style="display:inline-block;background:#FFB21E;color:#0F1430;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:10px">${action.label}</a>
+<p style="font-size:13px;color:#565D78;margin:24px 0 0">If the button doesn’t work, copy this link into your browser:<br>${action.url}</p>
 </div></div></body></html>`;
 }
 

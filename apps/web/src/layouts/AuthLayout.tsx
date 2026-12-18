@@ -7,8 +7,8 @@ import { AuthPanelArt } from './AuthPanelArt';
 
 const promises = [
   'Every course is reviewed before it is published',
-  'A focused lesson player that remembers where you stopped',
-  'Progress you can see, and a certificate when you finish',
+  'Short, focused lessons that pick up right where you left off',
+  'Quizzes that explain every answer, and a certificate to share',
 ];
 
 /**
@@ -41,11 +41,9 @@ export function AuthLayout() {
           <AuthPanelArt />
         </div>
         <div className="relative">
-          <p className="text-[13px] font-semibold tracking-wide text-accent uppercase">
-            {APP_NAME}
-          </p>
-          <p className="mt-4 text-3xl leading-tight font-bold tracking-tight text-balance">
-            A calm place to learn practical skills.
+          <p className="eyebrow text-[#ffd27a]">{APP_NAME}</p>
+          <p className="mt-4 font-display text-[34px] leading-[1.1] font-semibold tracking-[-0.01em] text-balance">
+            Every expert started as a beginner. Your next skill starts here.
           </p>
           <ul className="mt-8 space-y-4">
             {promises.map((text) => (

@@ -10,6 +10,7 @@ import { Spinner } from '../../components/ui/loader';
 import { useLogin } from '../../features/auth/auth.api';
 import { safeNext } from '../../features/auth/guards';
 import { usePageTitle } from '../../lib/usePageTitle';
+import { GoogleButton } from '../../features/auth/GoogleButton';
 import { AuthHeading } from './AuthHeading';
 
 export function LoginPage() {
@@ -20,6 +21,13 @@ export function LoginPage() {
   const login = useLogin();
   const [formError, setFormError] = useState<string | null>(null);
   const notice = (location.state as { notice?: string } | null)?.notice;
+  const googleError = (
+    {
+      google: 'Google sign-in didn’t work. Please try again, or use your email instead.',
+      'google-unavailable': 'Google sign-in isn’t available right now. Please use your email.',
+      suspended: 'This account is suspended. Please contact support.',
+    } as Record<string, string | undefined>
+  )[params.get('error') ?? ''];
 
   const form = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
@@ -44,8 +52,10 @@ export function LoginPage() {
   return (
     <>
       <AuthHeading title="Welcome back">Sign in to continue learning.</AuthHeading>
+      <GoogleButton next={params.get('next')} />
       <form onSubmit={onSubmit} noValidate className="space-y-5">
         {notice && <FormAlert tone="success">{notice}</FormAlert>}
+        {googleError && !formError && <FormAlert>{googleError}</FormAlert>}
         {formError && <FormAlert>{formError}</FormAlert>}
         <TextField
           label="Email"

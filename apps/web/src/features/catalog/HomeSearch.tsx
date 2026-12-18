@@ -12,9 +12,9 @@ export function HomeSearch() {
       role="search"
       onSubmit={(e) => {
         e.preventDefault();
-        navigate(q.trim() ? `/explore?q=${encodeURIComponent(q.trim())}` : '/explore');
+        navigate(q.trim() ? `/courses?q=${encodeURIComponent(q.trim())}` : '/courses');
       }}
-      className="flex w-full max-w-xl items-center gap-2 rounded-full border border-line bg-surface p-1.5 shadow-float focus-within:border-accent-text focus-within:ring-4 focus-within:ring-accent/20"
+      className="flex w-full max-w-xl items-center gap-2 rounded-2xl border border-line bg-surface p-1.5 shadow-float focus-within:border-accent-text focus-within:ring-4 focus-within:ring-accent/20"
     >
       <label className="flex flex-1 items-center gap-3 pl-4">
         <Search className="size-[18px] shrink-0 text-muted" aria-hidden />

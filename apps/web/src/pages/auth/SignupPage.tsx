@@ -10,6 +10,7 @@ import { Spinner } from '../../components/ui/loader';
 import { useSignup } from '../../features/auth/auth.api';
 import { safeNext } from '../../features/auth/guards';
 import { usePageTitle } from '../../lib/usePageTitle';
+import { GoogleButton } from '../../features/auth/GoogleButton';
 import { AuthHeading } from './AuthHeading';
 
 export function SignupPage() {
@@ -44,6 +45,7 @@ export function SignupPage() {
       <AuthHeading title="Create your account">
         Free to join. Start learning in a minute.
       </AuthHeading>
+      <GoogleButton next={params.get('next')} />
       <form onSubmit={onSubmit} noValidate className="space-y-5">
         {formError && (
           <FormAlert>

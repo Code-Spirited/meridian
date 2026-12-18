@@ -19,9 +19,12 @@ import { validateBody } from '../../middleware/validate.js';
 import { toPublicUser, type UserDocument } from '../../models/user.model.js';
 import { clearAuthCookies, REFRESH_COOKIE, setAuthCookies } from './auth.cookies.js';
 import * as auth from './auth.service.js';
+import { googleRouter } from './google.js';
 
 /** /api/v1/auth — signing up, in and out, and the email-link flows. */
 export const authRouter = Router();
+
+authRouter.use('/google', googleRouter);
 
 async function startSession(req: Request, res: Response, user: UserDocument) {
   const tokens = await auth.createSession(user.id as string, describeDevice(req.get('user-agent')));

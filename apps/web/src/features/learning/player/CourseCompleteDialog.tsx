@@ -36,7 +36,7 @@ export function CourseCompleteDialog({
               Go to My Learning
             </Link>
           )}
-          <Link to="/explore" className={buttonStyles('secondary')}>
+          <Link to="/courses" className={buttonStyles('secondary')}>
             Find your next course
           </Link>
         </div>

@@ -17,7 +17,7 @@ export function CategoryPage() {
   return (
     <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-12">
       <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-1.5 text-sm text-muted">
-        <Link to="/explore" className="hover:text-ink hover:underline">
+        <Link to="/courses" className="hover:text-ink hover:underline">
           Explore
         </Link>
         <ChevronRight className="size-3.5" aria-hidden />

@@ -6,11 +6,11 @@ import {
   Receipt,
   PenTool,
   Award,
-  Compass,
   LayoutDashboard,
   Heart,
   MessagesSquare,
   Home,
+  LibraryBig,
   LogOut,
   Settings,
   ShieldCheck,
@@ -43,7 +43,7 @@ interface NavItem {
 
 const baseNavItems: NavItem[] = [
   { to: '/home', label: 'Home', icon: Home, end: true },
-  { to: '/explore', label: 'Explore', icon: Compass },
+  { to: '/courses', label: 'Courses', icon: LibraryBig },
   { to: '/learn', label: 'My Learning', icon: BookOpen, end: true },
   { to: '/wishlist', label: 'Wishlist', icon: Heart },
   { to: '/certificates', label: 'Certificates', icon: Award },

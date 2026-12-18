@@ -1,6 +1,6 @@
 import type { CategoryColor } from '@meridian/shared';
 import { cn } from '../../lib/cn';
-import { categoryStyle } from './category';
+import { categoryStyle, CategoryIcon, iconForCategory } from './category';
 
 /**
  * Generated cover art, used until an instructor uploads a cover image.
@@ -21,11 +21,14 @@ export function CourseCover({
   slug,
   color,
   imageUrl,
+  category,
   className,
 }: {
   slug: string;
   color: CategoryColor;
   imageUrl?: string | null;
+  /** The category's slug: picks the subject symbol drawn on the generated cover. */
+  category?: string;
   className?: string;
 }) {
   const base = cn('relative aspect-video overflow-hidden rounded-2xl', className);
@@ -37,42 +40,52 @@ export function CourseCover({
     );
   }
 
+  // Small variations from the slug, so two courses in one category never look identical.
   const h = hash(slug);
   const pick = (shift: number, range: number) => ((h >>> shift) % range) / range;
-  const cx = 60 + pick(0, 1000) * 200; // horizon centre
-  const cy = 150 + pick(10, 1000) * 50;
-  const rings = 4 + (h % 3);
-  const tilt = -20 + pick(20, 1000) * 40;
-  const dot = { x: 40 + pick(5, 1000) * 240, y: 30 + pick(15, 1000) * 60 };
+  const cx = 230 + pick(0, 1000) * 60;
+  const cy = 70 + pick(10, 1000) * 50;
+  const tilt = -25 + pick(20, 1000) * 50;
+  const iconLeft = pick(5, 1000) > 0.5;
 
   return (
-    <div className={base} style={categoryStyle(color)} aria-hidden>
-      <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" className="size-full">
+    <div
+      className={cn(base, 'bg-linear-to-br from-(--cat-from) to-(--cat-to)')}
+      style={categoryStyle(color)}
+      aria-hidden
+    >
+      {/* Orbit rings and a dotted grid, in the category's colour. */}
+      <svg
+        viewBox="0 0 320 180"
+        preserveAspectRatio="xMidYMid slice"
+        className="absolute inset-0 size-full"
+      >
         <defs>
-          <linearGradient id={`g-${slug}`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="var(--cat-bg)" />
-            <stop offset="1" stopColor="var(--cat-fg)" stopOpacity="0.28" />
-          </linearGradient>
+          <pattern id={`d-${slug}`} width="14" height="14" patternUnits="userSpaceOnUse">
+            <circle cx="1.5" cy="1.5" r="1.1" fill="#fff" fillOpacity="0.18" />
+          </pattern>
         </defs>
-        <rect width="320" height="180" fill={`url(#g-${slug})`} />
-        <g fill="none" stroke="var(--cat-fg)" strokeLinecap="round">
-          {Array.from({ length: rings }, (_, i) => (
-            <circle
-              key={i}
-              cx={cx}
-              cy={cy}
-              r={34 + i * 26}
-              strokeWidth={1.4}
-              strokeOpacity={0.5 - i * 0.07}
-            />
-          ))}
-          <g transform={`rotate(${tilt} ${cx} ${cy})`} strokeOpacity={0.35} strokeWidth={1.2}>
-            <line x1={cx} y1={-60} x2={cx} y2={260} />
-            <line x1={cx - 160} y1={cy} x2={cx + 160} y2={cy} />
-          </g>
+        <rect width="320" height="180" fill={`url(#d-${slug})`} />
+        <g
+          fill="none"
+          stroke="#fff"
+          transform={`rotate(${tilt} ${cx} ${cy})`}
+          strokeLinecap="round"
+        >
+          <ellipse cx={cx} cy={cy} rx="120" ry="44" strokeOpacity="0.45" strokeWidth="1.3" />
+          <ellipse cx={cx} cy={cy} rx="82" ry="30" strokeOpacity="0.35" strokeWidth="1.3" />
         </g>
-        <circle cx={dot.x} cy={dot.y} r={9} fill="var(--accent)" fillOpacity={0.9} />
+        <circle cx={cx + 70} cy={cy - 24} r="7" fill="#ffd27a" />
       </svg>
+      {/* The subject symbol on a soft white disc. */}
+      <div
+        className={cn(
+          'absolute top-1/2 grid aspect-square h-[52%] -translate-y-1/2 place-items-center rounded-full bg-white/20 shadow-[0_18px_40px_-14px_rgb(0_0_0/0.35)] ring-1 ring-white/50 backdrop-blur-sm',
+          iconLeft ? 'left-[14%]' : 'right-[14%]',
+        )}
+      >
+        <CategoryIcon name={iconForCategory(category)} className="size-1/2 text-white" />
+      </div>
     </div>
   );
 }

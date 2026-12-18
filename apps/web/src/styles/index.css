@@ -10,37 +10,43 @@
  */
 @import 'tailwindcss';
 @import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/geist-mono';
 
 /* Lets us write `dark:` in class names; it applies when <html class="dark">. */
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #f7f5f1;
+  /* A bright, airy base: pure white pages, cool near-white panels, deep ink-navy text. */
+  --bg: #ffffff;
   --surface: #ffffff;
-  --surface-2: #f1eee8;
-  --ink: #1b1a17;
-  --muted: #6b665e;
-  --line: #ece7df;
-  --accent: #f5b21b;
-  --accent-hover: #e9a50e;
-  --on-accent: #1b1a17;
-  --accent-text: #9a5800;
-  --accent-soft: #fdf1d6;
-  --ember: #e2701a;
-  /* Chart marks: saffron is too light for data on white (1.9:1), so charts use a darker step
-     of the same hue, checked with the dataviz validator (≥ 3:1, lightness band). */
-  --chart: #b87800;
-  --success: #1f7a4d;
-  /* Solid soft fills for badges: tinted see-through fills changed with what was underneath and
-     dropped small text below 4.5:1 on the page background (found by the axe scan). */
-  --success-soft: #e6f2ea;
-  --danger-soft: #fbe9e7;
-  --warning-soft: #fdf0dc;
-  --warning: #a25a00;
-  --danger: #c0352b;
+  --surface-2: #f4f6fb;
+  --ink: #0f1430;
+  --muted: #565d78;
+  --line: #e4e7f0;
+  /* Saffron: the brand's sunlight. Main buttons, highlights and progress. */
+  --accent: #ffb21e;
+  --accent-hover: #f5a000;
+  --on-accent: #0f1430;
+  /* Indigo, saffron's complementary colour: links, active states and tinted badges.
+     Blue-violet and yellow-orange sit opposite each other on the colour wheel, so they
+     make each other look brighter without clashing. */
+  --accent-text: #4338ca;
+  --accent-soft: #eef0ff;
+  --sun-soft: #fff4d9;
+  --ember: #ff6a3d;
+  --chart: #4f46e5;
+  --success: #0a7550;
+  --success-soft: #e3f6ee;
+  --danger-soft: #fdebe8;
+  --warning-soft: #fff3dc;
+  --warning: #a35400;
+  --danger: #c8342a;
   --on-danger: #ffffff;
-  --feature-from: #1f1d22;
-  --feature-to: #3a2a1c;
+  /* The one rich panel on a page ("continue learning"): deep indigo to violet. */
+  --feature-from: #312e81;
+  --feature-via: #6d28d9;
+  --feature-to: #c026d3;
   /* Category colors: 'fg' for small text/icons (≥ 4.5:1 on cards), 'bg' for soft fills. */
   --cat-sage-fg: #3f6b4a;
   --cat-sage-bg: #e4efe5;
@@ -58,34 +64,85 @@
   --cat-clay-bg: #f5e5dc;
   --cat-slate-fg: #4b5563;
   --cat-slate-bg: #e8eaee;
-  --shadow-card: 0 1px 2px rgb(27 26 23 / 0.04), 0 12px 32px -12px rgb(27 26 23 / 0.1);
-  --shadow-float: 0 4px 12px rgb(27 26 23 / 0.08), 0 24px 48px -16px rgb(27 26 23 / 0.18);
+  --cat-plum-fg: #8b3a75;
+  --cat-plum-bg: #f7e7f2;
+
+  /* Vivid two-colour gradients for course covers, one pair per category colour.
+     White symbols sit on top, so each pair is deep enough for white to stand out. */
+  --cat-sky-from: #38bdf8;
+  --cat-sky-to: #4f46e5;
+  --cat-rose-from: #fb7185;
+  --cat-rose-to: #f97316;
+  --cat-lavender-from: #a78bfa;
+  --cat-lavender-to: #db2777;
+  --cat-amber-from: #fbbf24;
+  --cat-amber-to: #ea580c;
+  --cat-clay-from: #fb923c;
+  --cat-clay-to: #e11d48;
+  --cat-sage-from: #34d399;
+  --cat-sage-to: #0d9488;
+  --cat-teal-from: #22d3ee;
+  --cat-teal-to: #0f766e;
+  --cat-plum-from: #e879f9;
+  --cat-plum-to: #7c3aed;
+  --cat-slate-from: #94a3b8;
+  --cat-slate-to: #4f46e5;
+
+  /* The signature gradient: indigo → violet → magenta → orange → saffron, the colours of
+     a sunrise. Used sparingly: the headline, the main buttons and a few highlights. */
+  --brand-gradient: linear-gradient(
+    100deg,
+    #4f46e5 0%,
+    #7c3aed 28%,
+    #db2777 58%,
+    #f97316 82%,
+    #ffb21e 100%
+  );
+  /* A deeper version for buttons with white text (every stop keeps white readable). */
+  --button-gradient: linear-gradient(100deg, #4f46e5 0%, #7c3aed 45%, #c026d3 100%);
+  /* A lighter version for text on dark backgrounds. */
+  --glow-gradient: linear-gradient(
+    100deg,
+    #a5b4fc 0%,
+    #e9a8ff 35%,
+    #ff9fc8 60%,
+    #ffc483 85%,
+    #ffd27a 100%
+  );
+  --shadow-card:
+    0 0 0 1px rgb(15 20 48 / 0.06), 0 1px 2px rgb(15 20 48 / 0.04),
+    0 10px 28px -14px rgb(15 20 48 / 0.12);
+  --shadow-float:
+    0 0 0 1px rgb(15 20 48 / 0.05), 0 6px 16px rgb(15 20 48 / 0.06),
+    0 28px 56px -20px rgb(15 20 48 / 0.22);
   color-scheme: light;
 }
 
 .dark {
-  --bg: #121110;
-  --surface: #1b1a18;
-  --surface-2: #23211e;
-  --ink: #eeebe6;
-  --muted: #a39e95;
-  --line: #2d2a26;
-  --accent: #f5b21b;
-  --accent-hover: #f7c04a;
-  --on-accent: #1b1a17;
-  --accent-text: #f7c04a;
-  --accent-soft: #33280f;
-  --ember: #f08a3c;
-  --chart: #cc8f0f;
-  --success: #4cc38a;
-  --success-soft: #1a2e23;
-  --danger-soft: #3a1d1a;
+  --bg: #0a0d1f;
+  --surface: #11152e;
+  --surface-2: #181d3d;
+  --ink: #eceef8;
+  --muted: #9aa1c0;
+  --line: #242a4f;
+  --accent: #ffb21e;
+  --accent-hover: #ffc34d;
+  --on-accent: #0f1430;
+  --accent-text: #a5b0ff;
+  --accent-soft: #1f2452;
+  --sun-soft: #2e2510;
+  --ember: #ff8a62;
+  --chart: #8b93ff;
+  --success: #4fd1a0;
+  --success-soft: #11302a;
+  --danger-soft: #3a1b1f;
   --warning-soft: #33260f;
-  --warning: #f2b45a;
-  --danger: #f2766b;
-  --on-danger: #1b1a17;
-  --feature-from: #26231f;
-  --feature-to: #3d2c1c;
+  --warning: #f5b65a;
+  --danger: #ff7b70;
+  --on-danger: #0f1430;
+  --feature-from: #2a2678;
+  --feature-via: #5b21b6;
+  --feature-to: #a21caf;
   --cat-sage-fg: #9fd0aa;
   --cat-sage-bg: #1e2a21;
   --cat-sky-fg: #93c8ea;
@@ -102,14 +159,22 @@
   --cat-clay-bg: #2f2019;
   --cat-slate-fg: #b9c0cb;
   --cat-slate-bg: #22252a;
+  --cat-plum-fg: #eeaadb;
+  --cat-plum-bg: #2e1b2a;
   --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.04);
-  --shadow-float: 0 0 0 1px rgb(255 255 255 / 0.06), 0 24px 48px -16px rgb(0 0 0 / 0.6);
+  --shadow-float: 0 0 0 1px rgb(255 255 255 / 0.07), 0 28px 56px -20px rgb(0 0 0 / 0.65);
   color-scheme: dark;
 }
 
 /* Connects the tokens to Tailwind, so we can write e.g. `bg-surface text-ink`. */
 @theme inline {
+  /* THREE typefaces, each with a job:
+     - sans (Plus Jakarta Sans): everything you read and click; friendly and very legible.
+     - display (Fraunces): big headings; a warm, bookish serif that says "learning".
+     - mono (Geist Mono): small labels, numbers and code; precise and modern. */
   --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces Variable', ui-serif, Georgia, serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', monospace;
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
@@ -121,6 +186,7 @@
   --color-on-accent: var(--on-accent);
   --color-accent-text: var(--accent-text);
   --color-accent-soft: var(--accent-soft);
+  --color-sun-soft: var(--sun-soft);
   --color-ember: var(--ember);
   --color-chart: var(--chart);
   --color-success: var(--success);
@@ -131,10 +197,17 @@
   --color-danger: var(--danger);
   --color-on-danger: var(--on-danger);
   --color-feature-from: var(--feature-from);
+  --color-feature-via: var(--feature-via);
   --color-feature-to: var(--feature-to);
   --shadow-card: var(--shadow-card);
   --shadow-float: var(--shadow-float);
-  --radius-card: 20px;
+  /* Corners with intent (see "Corners" below): crisp controls, gently rounded cards,
+     one soft radius for feature panels, and full circles only for pills and avatars. */
+  --radius-card: 14px;
+  --radius-panel: 22px;
+  --radius-lg: 6px;
+  --radius-xl: 10px;
+  --radius-2xl: 12px;
 }
 
 @layer base {
@@ -150,6 +223,21 @@
     min-height: 100dvh;
   }
 
+  /* Page and section titles use the display serif; smaller headings stay in the sans. */
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-variation-settings: 'SOFT' 30;
+    font-weight: 600;
+  }
+
+  /* Figures line up in columns (prices, percentages, counts). */
+  .tabular-nums,
+  time {
+    font-feature-settings: 'tnum';
+  }
+
   /* Visible keyboard focus everywhere (mouse clicks don't show it, keyboards do). */
   :focus-visible {
     outline: 2px solid var(--accent-text);
@@ -160,6 +248,35 @@
   ::selection {
     background: var(--accent-soft);
   }
+}
+
+/* The signature gradient as a background, and as a colour for text. */
+@utility bg-brand-gradient {
+  background-image: var(--brand-gradient);
+}
+@utility bg-button-gradient {
+  background-image: var(--button-gradient);
+}
+@utility text-brand-gradient {
+  background-image: var(--brand-gradient);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+@utility text-glow-gradient {
+  background-image: var(--glow-gradient);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* A small label above a heading, e.g. "CONTINUE LEARNING": monospace capitals. */
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 /* A soft color fade, applied only for a moment while the theme switches. */
@@ -536,4 +653,54 @@
   .hero-video {
     animation: none !important;
   }
+}
+
+/* ───────────────────────── Motion: rotating headline ─────────────────────────
+ * RotatingText.tsx: the active phrase is in place; the one before it slides up and out;
+ * the rest wait just below, ready to rise in. */
+.rotating-phrase {
+  transition:
+    opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.rotating-phrase[data-state='active'] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+.rotating-phrase[data-state='leaving'] {
+  opacity: 0;
+  transform: translateY(-0.55em);
+  filter: blur(8px);
+}
+.rotating-phrase[data-state='waiting'] {
+  opacity: 0;
+  transform: translateY(0.55em);
+  filter: blur(8px);
+  transition-duration: 0s; /* jump back below instantly, unseen */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rotating-phrase {
+    transition: none !important;
+  }
+}
+
+/* The rotating headline's phrases each wear the luminous gradient (on the dark hero). */
+.text-glow-gradient-children > [data-state] {
+  background-image: var(--glow-gradient);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  padding-bottom: 0.08em; /* room for descenders like g and y inside the clipped gradient */
+}
+
+/* The rotating headline's phrases each wear the luminous gradient (on the dark hero). */
+.text-glow-gradient-children > [data-state] {
+  background-image: var(--glow-gradient);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  padding-bottom: 0.08em; /* room for descenders like g and y inside the clipped gradient */
 }
