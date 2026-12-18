@@ -1,3 +1,4 @@
+import type { YoutubeVideo } from './youtube.js';
 import { z } from 'zod';
 import {
   COURSE_LEVELS,
@@ -184,6 +185,7 @@ export interface StudioLesson {
   transcript: string;
   video: {
     uploaded: boolean;
+    youtube: YoutubeVideo | null;
     sizeBytes: number | null;
     captions: { language: string; label: string }[];
   };

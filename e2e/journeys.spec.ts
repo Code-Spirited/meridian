@@ -62,6 +62,32 @@ test.describe('J1 · a visitor looks around', () => {
   });
 });
 
+test.describe('YouTube video lessons', () => {
+  test('a free preview video plays in YouTube’s privacy-enhanced player, with credit', async ({
+    page,
+  }) => {
+    // The strict security policy must allow YouTube's player and nothing else new.
+    const blocked: string[] = [];
+    page.on('console', (m) => {
+      if (m.type() === 'error' && /Content Security Policy|Refused to frame/i.test(m.text()))
+        blocked.push(m.text());
+    });
+    const video = (await coursePlan()).find((l) => l.type === 'video')!;
+    await page.goto(`/learn/${COURSE}/${video.id}`);
+    await expect(page.getByRole('heading', { name: video.title })).toBeVisible();
+
+    const player = page.locator('iframe[src^="https://www.youtube-nocookie.com/embed/"]');
+    await expect(player).toBeVisible();
+    await expect(page.getByRole('link', { name: /DNS Resolution, Step by Step/ })).toHaveAttribute(
+      'href',
+      /^https:\/\/www\.youtube\.com\/watch\?v=/,
+    );
+    await expect(page.getByText(/Licensed under CC BY/)).toBeVisible();
+    await expectAccessible(page, 'a YouTube video lesson');
+    expect(blocked).toEqual([]);
+  });
+});
+
 test.describe('J2 · a learner enrolls and studies', () => {
   test('sign up → enroll → lesson → note → Q&A → My Learning', async ({ page }) => {
     await signUp(page, 'Lena Learner');
@@ -75,7 +101,7 @@ test.describe('J2 · a learner enrolls and studies', () => {
     await page.goto(`/learn/${COURSE}/${plan[0]!.id}`);
     await page.getByRole('button', { name: /Complete and continue/ }).click();
     await expect(page).toHaveURL(new RegExp(plan[1]!.id));
-    await expect(page.getByText('10%')).toBeVisible();
+    await expect(page.getByText('8%')).toBeVisible(); // 1 of 12 lessons
 
     // The tutor says plainly that it's off (no AI keys in tests) and points to the Q&A.
     await expect(page.getByText(/The tutor isn’t switched on yet/)).toBeVisible();

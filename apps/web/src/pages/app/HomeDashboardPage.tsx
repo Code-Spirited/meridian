@@ -150,12 +150,7 @@ export function HomeDashboardPage() {
                     <span className="sr-only">{step.done ? 'Done:' : 'To do:'}</span>
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p
-                      className={cn(
-                        'font-semibold',
-                        step.done ? 'text-muted line-through decoration-muted/40' : 'text-ink',
-                      )}
-                    >
+                    <p className={cn('font-semibold', step.done ? 'text-muted' : 'text-ink')}>
                       {step.title}
                     </p>
                     <p className="text-sm text-muted">{step.detail}</p>

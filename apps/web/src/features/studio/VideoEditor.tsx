@@ -1,7 +1,16 @@
-import { Captions, Film, Trash2, Upload } from 'lucide-react';
-import { useState } from 'react';
+import { Captions, Film, Link2, Trash2, Upload } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
-import { formatDuration, type StudioLesson } from '@meridian/shared';
+import {
+  formatDuration,
+  YOUTUBE_LICENSE_LABELS,
+  YOUTUBE_LICENSES,
+  type StudioLesson,
+  type YoutubeLicense,
+  youtubeEmbedUrl,
+} from '@meridian/shared';
+import { YouTubeCredit } from '../learning/player/VideoLesson';
+import { cn } from '../../lib/cn';
 import { TextField } from '../../components/form/fields';
 import { Button } from '../../components/ui/button';
 import { ApiRequestError } from '../../lib/api';
@@ -12,8 +21,172 @@ const megabytes = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 const fail = (e: unknown) =>
   toast.error(e instanceof ApiRequestError ? e.message : 'Something went wrong.');
 
-/** Upload, replace or remove the lesson's video, and manage its caption files. */
+/**
+ * A video lesson plays either a file the instructor uploads, or a YouTube video.
+ * This chooses between them; the parts below handle each one.
+ */
 export function VideoEditor({
+  lesson,
+  courseId,
+  courseSlug,
+}: {
+  lesson: StudioLesson;
+  courseId: string;
+  courseSlug: string;
+}) {
+  const [source, setSource] = useState<'file' | 'youtube'>(
+    lesson.video.youtube ? 'youtube' : 'file',
+  );
+  return (
+    <div className="space-y-6">
+      <div
+        className="inline-flex items-center gap-1 rounded-full bg-surface-2 p-1"
+        role="group"
+        aria-label="Where the video comes from"
+      >
+        {(
+          [
+            ['file', 'Upload a file', Upload],
+            ['youtube', 'YouTube link', Link2],
+          ] as const
+        ).map(([value, label, Icon]) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={source === value}
+            onClick={() => setSource(value)}
+            className={cn(
+              'inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold transition-colors',
+              source === value ? 'bg-surface text-ink shadow-card' : 'text-muted hover:text-ink',
+            )}
+          >
+            <Icon className="size-4" aria-hidden /> {label}
+          </button>
+        ))}
+      </div>
+      {source === 'youtube' ? (
+        <YouTubeSource lesson={lesson} courseId={courseId} />
+      ) : (
+        <FileSource lesson={lesson} courseId={courseId} courseSlug={courseSlug} />
+      )}
+    </div>
+  );
+}
+
+function YouTubeSource({ lesson, courseId }: { lesson: StudioLesson; courseId: string }) {
+  const { setYouTube, removeYouTube } = useLessonMutations(courseId, lesson.id);
+  const [url, setUrl] = useState('');
+  const [license, setLicense] = useState<YoutubeLicense | ''>('');
+  const [minutes, setMinutes] = useState('');
+  const [needsLength, setNeedsLength] = useState(false);
+  const current = lesson.video.youtube;
+
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!license) {
+      toast.error('Choose whose video this is.');
+      return;
+    }
+    const durationSec = minutes ? Math.round(Number(minutes) * 60) : undefined;
+    setYouTube.mutate(
+      { url, license, ...(durationSec ? { durationSec } : {}) },
+      {
+        onSuccess: () => {
+          setUrl('');
+          setMinutes('');
+          setNeedsLength(false);
+          toast.success('Video added');
+        },
+        onError: (err) => {
+          if (err instanceof ApiRequestError && err.code === 'DURATION_REQUIRED')
+            setNeedsLength(true);
+          fail(err);
+        },
+      },
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {current && (
+        <div className="space-y-3">
+          <iframe
+            src={youtubeEmbedUrl(current.videoId)}
+            title={current.title}
+            className="aspect-video w-full rounded-2xl bg-black"
+            allow="encrypted-media; picture-in-picture; fullscreen"
+            loading="lazy"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <YouTubeCredit video={current} />
+            <Button
+              variant="ghost"
+              disabled={removeYouTube.isPending}
+              onClick={() => removeYouTube.mutate(undefined, { onError: fail })}
+            >
+              <Trash2 className="size-4" aria-hidden /> Remove video
+            </Button>
+          </div>
+          <p className="text-sm text-muted">{formatDuration(lesson.durationSec)}</p>
+        </div>
+      )}
+
+      <form onSubmit={submit} className="space-y-4 rounded-2xl border border-line p-5">
+        <TextField
+          label={current ? 'Replace with another YouTube link' : 'YouTube link'}
+          placeholder="https://www.youtube.com/watch?v=…"
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          required
+          maxLength={300}
+        />
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-semibold text-ink">Whose video is this?</legend>
+          {YOUTUBE_LICENSES.map((value) => (
+            <label key={value} className="flex items-center gap-2.5 text-[15px] text-ink">
+              <input
+                type="radio"
+                name="youtube-license"
+                value={value}
+                checked={license === value}
+                onChange={() => setLicense(value)}
+                className="size-4 accent-[var(--color-accent)]"
+              />
+              {YOUTUBE_LICENSE_LABELS[value]}
+            </label>
+          ))}
+          <p className="text-sm text-muted">
+            Creative Commons (CC BY) videos may be used anywhere, with credit; Meridian shows the
+            credit under the video. Other people’s videos may only be used in free courses.
+          </p>
+        </fieldset>
+        {needsLength && (
+          <TextField
+            label="Length in minutes"
+            type="number"
+            inputMode="decimal"
+            min={0.1}
+            step={0.1}
+            value={minutes}
+            onChange={(e) => setMinutes(e.target.value)}
+            hint="YouTube didn’t tell us how long this video is."
+            required
+          />
+        )}
+        <Button type="submit" disabled={setYouTube.isPending}>
+          {setYouTube.isPending
+            ? 'Checking with YouTube…'
+            : current
+              ? 'Replace video'
+              : 'Add video'}
+        </Button>
+      </form>
+    </div>
+  );
+}
+
+/** Upload, replace or remove the lesson's video file, and manage its caption files. */
+function FileSource({
   lesson,
   courseId,
   courseSlug,

@@ -81,6 +81,11 @@ const envSchema = z.object({
     .int()
     .min(1)
     .default(8 * 1024),
+  /**
+   * Optional: lets the server read a YouTube video's length and real licence when an
+   * instructor adds one (without it, the instructor types the length).
+   */
+  YOUTUBE_API_KEY: optional(z.string().min(20)),
   /** AI tutor: Google Gemini key (tried first). Empty = Gemini not used. */
   GEMINI_API_KEY: optional(z.string().min(20)),
   /** AI tutor: Groq key (the backup). With neither key, the tutor is switched off. */
@@ -137,5 +142,14 @@ export const env = {
 export const isProduction = env.NODE_ENV === 'production';
 /** Payments work when both Razorpay keys are present. */
 export const paymentsEnabled = Boolean(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET);
+/**
+ * Razorpay test keys always start with "rzp_test_": payments then go through Razorpay's
+ * sandbox and no real money moves. Worked out from the key itself, so it can't be wrong.
+ */
+export const paymentsMode: 'off' | 'test' | 'live' = !paymentsEnabled
+  ? 'off'
+  : env.RAZORPAY_KEY_ID!.startsWith('rzp_test_')
+    ? 'test'
+    : 'live';
 export const tutorEnabled = Boolean(env.GEMINI_API_KEY || env.GROQ_API_KEY);
 export const cloudStorage = Boolean(env.S3_ENDPOINT && env.S3_BUCKET);

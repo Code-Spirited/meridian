@@ -11,6 +11,7 @@ import type {
   PlayerOutlineResponse,
   QuizResult,
   QuizSubmission,
+  YoutubeLicense,
 } from '@meridian/shared';
 import { computeStreaks, dayKey } from '../../lib/time-zone.js';
 import { AppError } from '../../middleware/errors.js';
@@ -244,7 +245,16 @@ export async function getLesson(
       video:
         lesson.type === 'video'
           ? {
-              available: Boolean(lesson.video?.fileKey),
+              available: Boolean(lesson.video?.fileKey || lesson.video?.youtube),
+              youtube: lesson.video?.youtube
+                ? {
+                    videoId: lesson.video.youtube.videoId,
+                    title: lesson.video.youtube.title,
+                    channel: lesson.video.youtube.channel,
+                    channelUrl: lesson.video.youtube.channelUrl,
+                    license: lesson.video.youtube.license as YoutubeLicense,
+                  }
+                : null,
               captions: (lesson.video?.captions ?? []).map((c, index) => ({
                 index,
                 language: c.language ?? '',

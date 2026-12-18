@@ -3,6 +3,7 @@ import { Link, Outlet } from 'react-router';
 import { APP_NAME } from '@meridian/shared';
 import { Logo } from '../components/ui/logo';
 import { ThemeToggle } from '../features/theme/ThemeToggle';
+import { AuthPanelArt } from './AuthPanelArt';
 
 const promises = [
   'Every course is reviewed before it is published',
@@ -31,11 +32,14 @@ export function AuthLayout() {
         </main>
       </div>
 
-      <aside className="relative m-3 hidden overflow-hidden rounded-[28px] bg-linear-to-br from-feature-from to-feature-to p-12 text-white lg:flex lg:flex-col lg:justify-end">
+      <aside className="relative m-3 hidden overflow-hidden rounded-[28px] bg-linear-to-br from-feature-from to-feature-to p-12 text-white lg:flex lg:flex-col lg:justify-between">
         <div
           aria-hidden
           className="absolute -top-24 -right-24 size-80 rounded-full bg-accent/25 blur-3xl"
         />
+        <div className="relative -mx-4 mt-4">
+          <AuthPanelArt />
+        </div>
         <div className="relative">
           <p className="text-[13px] font-semibold tracking-wide text-accent uppercase">
             {APP_NAME}

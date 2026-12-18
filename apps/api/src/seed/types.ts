@@ -1,4 +1,4 @@
-import type { CourseLevel } from '@meridian/shared';
+import type { CourseLevel, YoutubeVideo } from '@meridian/shared';
 
 /** The shape of starter content, written by hand in the files next to this one. */
 export interface SeedQuestion {
@@ -12,8 +12,10 @@ export interface SeedQuestion {
 
 export interface SeedLesson {
   title: string;
-  type: 'article' | 'quiz';
+  type: 'article' | 'quiz' | 'video';
   isPreview?: boolean;
+  /** For video lessons: a checked YouTube video (public, embeddable, licence confirmed). */
+  youtube?: YoutubeVideo & { durationSec: number };
   body?: string; // Markdown, for articles
   quiz?: { passPercent?: number; questions: SeedQuestion[] };
 }
@@ -25,6 +27,8 @@ export interface SeedCourse {
   description: string; // Markdown
   category: string; // category slug
   level: CourseLevel;
+  /** In paise (₹1 = 100). Leave out for a free course. */
+  priceCents?: number;
   tags: string[];
   outcomes: string[];
   requirements: string[];

@@ -106,9 +106,10 @@ async function pay(agent: request.Agent, status = 200) {
 }
 
 describe('starting a checkout', () => {
-  it('reports that payments are switched on', async () => {
+  it('reports that payments are switched on, in test mode (the key starts with rzp_test_)', async () => {
     expect((await request(app).get('/api/v1/config').expect(200)).body).toEqual({
       paymentsEnabled: true,
+      paymentsMode: 'test',
     });
   });
 

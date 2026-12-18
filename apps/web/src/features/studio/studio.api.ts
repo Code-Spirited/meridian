@@ -8,6 +8,7 @@ import type {
   StudioLesson,
   UpdateCourseInput,
   UpdateLessonInput,
+  YoutubeInput,
 } from '@meridian/shared';
 import { api } from '../../lib/api';
 
@@ -152,6 +153,17 @@ export function useLessonMutations(courseId: string, lessonId: string) {
     removeVideo: useMutation({
       mutationFn: async () =>
         (await api.delete<{ lesson: StudioLesson }>(`/studio/lessons/${lessonId}/video`)).lesson,
+      onSuccess: setLesson,
+    }),
+    setYouTube: useMutation({
+      mutationFn: async (input: YoutubeInput) =>
+        (await api.put<{ lesson: StudioLesson }>(`/studio/lessons/${lessonId}/youtube`, input))
+          .lesson,
+      onSuccess: setLesson,
+    }),
+    removeYouTube: useMutation({
+      mutationFn: async () =>
+        (await api.delete<{ lesson: StudioLesson }>(`/studio/lessons/${lessonId}/youtube`)).lesson,
       onSuccess: setLesson,
     }),
     removeCaption: useMutation({

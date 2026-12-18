@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { CategoryColor, CourseSummary, LessonType, SectionOutline } from './catalog.js';
+import type { YoutubeVideo } from './youtube.js';
 
 /** Shapes for learning: enrollment, the lesson player, quizzes, notes and progress. */
 
@@ -49,6 +50,8 @@ export interface PlayerLesson {
   /** Video lessons: the stream and caption addresses are built from the lesson id. */
   video: {
     available: boolean;
+    /** Set when the video plays from YouTube instead of an uploaded file. */
+    youtube: YoutubeVideo | null;
     captions: { index: number; language: string; label: string }[];
     transcript: string;
   } | null;

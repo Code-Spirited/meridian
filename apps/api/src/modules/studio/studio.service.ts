@@ -15,6 +15,9 @@ import {
   type StudioLessonOutline,
   type UpdateCourseInput,
   type UpdateLessonInput,
+  parseYouTubeId,
+  type YoutubeInput,
+  type YoutubeLicense,
 } from '@meridian/shared';
 import { assertCaptionFile, assertVideoFile, processImage } from '../../lib/file-checks.js';
 import {
@@ -26,6 +29,7 @@ import {
   publicUrl,
   saveBuffer,
 } from '../../lib/storage.js';
+import { lookUpYouTubeVideo } from '../../lib/youtube.js';
 import { AppError } from '../../middleware/errors.js';
 import { Category } from '../../models/category.model.js';
 import { Course, type CourseDocument } from '../../models/course.model.js';
@@ -78,13 +82,22 @@ export function lessonProblem(
         type: string;
         article?: { body?: string } | null;
         quiz?: { questions?: unknown[] } | null;
-        video?: { fileKey?: string | null } | null;
+        video?: { fileKey?: string | null; youtube?: { license: string } | null } | null;
       },
+  /** The course's price: someone else's YouTube video may only appear in a free course. */
+  coursePriceCents = 0,
 ): string | null {
   if (lesson.type === 'article' && !(lesson.article?.body ?? '').trim()) return 'No text yet';
   if (lesson.type === 'quiz' && (lesson.quiz?.questions?.length ?? 0) === 0)
     return 'No questions yet';
-  if (lesson.type === 'video' && !lesson.video?.fileKey) return 'No video uploaded';
+  if (lesson.type === 'video' && !lesson.video?.fileKey && !lesson.video?.youtube)
+    return 'No video yet';
+  if (
+    lesson.type === 'video' &&
+    lesson.video?.youtube?.license === 'standard' &&
+    coursePriceCents > 0
+  )
+    return 'Paid courses can only use your own or Creative Commons videos';
   return null;
 }
 
@@ -136,7 +149,7 @@ export function buildChecklist(course: CourseDocument, lessons: LessonDoc[]): Ch
     {
       id: 'ready',
       label: 'Every lesson has its content',
-      ok: used.length > 0 && used.every((l) => !lessonProblem(l)),
+      ok: used.length > 0 && used.every((l) => !lessonProblem(l, course.priceCents)),
     },
     { id: 'preview', label: 'At least one free preview lesson', ok: used.some((l) => l.isPreview) },
   ];
@@ -173,7 +186,7 @@ export async function getStudioCourse(user: UserDocument, courseId: string): Pro
           type: l.type as LessonType,
           durationSec: l.durationSec,
           isPreview: l.isPreview,
-          problem: lessonProblem(l),
+          problem: lessonProblem(l, course.priceCents),
         })),
     })),
     checklist: buildChecklist(course, lessons),
@@ -437,6 +450,15 @@ function toStudioLesson(lesson: LessonDoc, sizeBytes: number | null): StudioLess
     transcript: lesson.video?.transcript ?? '',
     video: {
       uploaded: Boolean(lesson.video?.fileKey),
+      youtube: lesson.video?.youtube
+        ? {
+            videoId: lesson.video.youtube.videoId,
+            title: lesson.video.youtube.title,
+            channel: lesson.video.youtube.channel,
+            channelUrl: lesson.video.youtube.channelUrl,
+            license: lesson.video.youtube.license as YoutubeLicense,
+          }
+        : null,
       sizeBytes,
       captions: (lesson.video?.captions ?? []).map((c) => ({
         language: c.language ?? '',
@@ -573,6 +595,7 @@ export async function uploadVideo(
     await moveIntoStorage('private', key, tempPath);
     await deleteFile('private', lesson.video?.fileKey);
     lesson.set('video.fileKey', key);
+    lesson.set('video.youtube', null); // an uploaded file replaces a YouTube video
     lesson.durationSec = Math.round(durationSec);
     await lesson.save();
     await recomputeCourseStats(course._id);
@@ -589,6 +612,58 @@ export async function removeVideo(user: UserDocument, lessonId: string) {
   const { course, lesson } = await loadOwnedLesson(user, lessonId);
   await deleteFile('private', lesson.video?.fileKey);
   lesson.set('video.fileKey', null);
+  lesson.durationSec = 0;
+  await lesson.save();
+  await recomputeCourseStats(course._id);
+  return getStudioLesson(user, lessonId);
+}
+
+/**
+ * Makes a video lesson play a YouTube video. The server checks with YouTube that the video
+ * exists and may be embedded, and (with a YouTube key) that a Creative Commons claim is true.
+ */
+export async function setYouTubeVideo(user: UserDocument, lessonId: string, input: YoutubeInput) {
+  const { course, lesson } = await loadOwnedLesson(user, lessonId);
+  if (lesson.type !== 'video')
+    throw new AppError(400, 'WRONG_LESSON_TYPE', 'Only video lessons take a video.');
+  const videoId = parseYouTubeId(input.url)!; // the input schema already checked the link
+  const facts = await lookUpYouTubeVideo(videoId);
+
+  if (input.license === 'cc-by' && facts.licenseOnYouTube === 'youtube') {
+    throw new AppError(
+      400,
+      'NOT_CREATIVE_COMMONS',
+      'YouTube lists this video under the standard licence, not Creative Commons. Choose “Someone else’s video” (free courses only) or another video.',
+    );
+  }
+  const durationSec = facts.durationSec ?? input.durationSec;
+  if (!durationSec) {
+    throw new AppError(400, 'DURATION_REQUIRED', 'Enter the video’s length.', [
+      { path: 'durationSec', message: 'Enter the video’s length in minutes.' },
+    ]);
+  }
+
+  // A YouTube video replaces an uploaded file and its captions (YouTube has its own).
+  await deleteFile('private', lesson.video?.fileKey);
+  for (const caption of lesson.video?.captions ?? []) await deleteFile('private', caption.fileKey);
+  lesson.set('video.fileKey', null);
+  lesson.set('video.captions', []);
+  lesson.set('video.youtube', {
+    videoId,
+    title: facts.title,
+    channel: facts.channel,
+    channelUrl: facts.channelUrl,
+    license: input.license,
+  });
+  lesson.durationSec = Math.round(durationSec);
+  await lesson.save();
+  await recomputeCourseStats(course._id);
+  return getStudioLesson(user, lessonId);
+}
+
+export async function removeYouTubeVideo(user: UserDocument, lessonId: string) {
+  const { course, lesson } = await loadOwnedLesson(user, lessonId);
+  lesson.set('video.youtube', null);
   lesson.durationSec = 0;
   await lesson.save();
   await recomputeCourseStats(course._id);

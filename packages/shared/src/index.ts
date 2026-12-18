@@ -16,3 +16,4 @@ export * from './community.js';
 export * from './tutor.js';
 export * from './certificates.js';
 export * from './analytics.js';
+export * from './youtube.js';

@@ -7,6 +7,7 @@ import {
   sectionTitleSchema,
   updateCourseSchema,
   updateLessonSchema,
+  youtubeInputSchema,
 } from '@meridian/shared';
 import { z } from 'zod';
 import { requireAuth, requireRole } from '../../middleware/auth.js';
@@ -135,6 +136,19 @@ studioRouter.post('/lessons/:lessonId/video', videoUpload, async (req, res) => {
 studioRouter.delete('/lessons/:lessonId/video', async (req, res) => {
   res.json({ lesson: await studio.removeVideo(req.user!, id(req.params.lessonId)) });
 });
+studioRouter.put(
+  '/lessons/:lessonId/youtube',
+  validateBody(youtubeInputSchema),
+  async (req, res) => {
+    res.json({
+      lesson: await studio.setYouTubeVideo(req.user!, id(req.params.lessonId), req.body),
+    });
+  },
+);
+studioRouter.delete('/lessons/:lessonId/youtube', async (req, res) => {
+  res.json({ lesson: await studio.removeYouTubeVideo(req.user!, id(req.params.lessonId)) });
+});
+
 studioRouter.post('/lessons/:lessonId/captions', captionUpload, async (req, res) => {
   const file = requireFile(req.file);
   const { language, label } = captionUploadSchema.parse(req.body);

@@ -67,6 +67,19 @@ Hierarchy isn't decoration. It answers the questions people silently ask on ever
 Open a website you use often and squint at it. List the first three things you notice. Are they the three most important things on the page?`,
         },
         {
+          title: 'Watch: visual hierarchy in a picture',
+          type: 'video',
+          isPreview: true,
+          youtube: {
+            videoId: 'tlyyq4XhZ_Y',
+            title: 'Principles of Design: Visual Hierarchy',
+            channel: 'Ctrl+Paint',
+            channelUrl: 'https://www.youtube.com/@ctrlpainter',
+            license: 'cc-by',
+            durationSec: 333,
+          },
+        },
+        {
           title: 'Contrast: making differences obvious',
           type: 'article',
           body: `**Contrast** means making different things look clearly different. It's how the eye separates a heading from body text, a button from its background, an error from a normal message.
@@ -321,6 +334,18 @@ Use bold to make something stand out, but sparingly. If half the page is bold, n
 ## Bringing the course together
 
 Typography uses every principle from this course: **hierarchy** through size and weight, **contrast** for readability, **alignment** for clean edges, **whitespace** through line height and margins, and **color** for meaning. Master these six, and you'll recognize good design wherever you see it.`,
+        },
+        {
+          title: 'Watch: five techniques for better text layouts',
+          type: 'video',
+          youtube: {
+            videoId: 'qzrKARm3v0w',
+            title: '5 Techniques For BETTER Typography/Text Layouts! (Beginners)',
+            channel: 'Seso',
+            channelUrl: 'https://www.youtube.com/@SesoHQ',
+            license: 'cc-by',
+            durationSec: 463,
+          },
         },
         {
           title: 'Final quiz: color and type',

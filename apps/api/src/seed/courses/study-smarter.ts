@@ -68,6 +68,19 @@ The psychologist Robert Bjork coined the term **desirable difficulties**: some w
 In the next lesson, we'll turn that question into the most powerful habit in this course: retrieval practice.`,
         },
         {
+          title: 'Watch: the forgetting curve',
+          type: 'video',
+          isPreview: true,
+          youtube: {
+            videoId: 'UpAq9EZpL5A',
+            title: 'The forgetting curve',
+            channel: 'McGill Teaching and Academic Programs (TAP)',
+            channelUrl: 'https://www.youtube.com/@McGillTAP',
+            license: 'cc-by',
+            durationSec: 168,
+          },
+        },
+        {
           title: 'Retrieval practice: learning by remembering',
           type: 'article',
           body: `**Retrieval practice** means deliberately pulling information *out* of your memory, instead of putting it *in* again. Every time you successfully recall something, the memory becomes stronger and easier to find next time.
@@ -326,6 +339,18 @@ Track just two things: **what you studied** and **what you couldn't recall**. Th
 ## Using this on Meridian
 
 Each course is already split into short lessons and quizzes. Use the quizzes for retrieval, come back to them a few days later for spacing, and when you've finished two or more courses, revisit their quizzes in mixed order. That's the whole system, built into how you learn here.`,
+        },
+        {
+          title: 'Watch: the science of how we learn',
+          type: 'video',
+          youtube: {
+            videoId: 'joxpY0qrydA',
+            title: 'The Science of How We Learn: Unpacking Effective Study Strategies',
+            channel: 'Dr Ourania Varsou',
+            channelUrl: 'https://www.youtube.com/@DrOuraniaVarsou',
+            license: 'cc-by',
+            durationSec: 386,
+          },
         },
         {
           title: 'Final quiz: your study system',

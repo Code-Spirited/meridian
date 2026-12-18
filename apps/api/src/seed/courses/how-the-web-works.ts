@@ -228,6 +228,19 @@ If a website moves to a new server, its owner updates the A record. But resolver
 A browser error like *"server IP address could not be found"* is a DNS problem: the name couldn't be turned into an address. The website itself may be perfectly fine.`,
         },
         {
+          title: 'Watch: DNS resolution, step by step',
+          type: 'video',
+          isPreview: true,
+          youtube: {
+            videoId: '3EvjwlQ43_4',
+            title: 'DNS Resolution, Step by Step',
+            channel: 'Barry Brown',
+            channelUrl: 'https://www.youtube.com/@profbbrown',
+            license: 'cc-by',
+            durationSec: 403,
+          },
+        },
+        {
           title: 'Check your understanding: addresses and names',
           type: 'quiz',
           quiz: {
@@ -320,6 +333,18 @@ A single page usually needs dozens of requests: the HTML first, then stylesheets
 ## See it yourself
 
 In most desktop browsers, press **F12** to open the developer tools, choose the **Network** tab, and reload a page. Each line is one request, with its method, status and size. It's the same conversation you've just read about.`,
+        },
+        {
+          title: 'Watch: a request and its response',
+          type: 'video',
+          youtube: {
+            videoId: 'S7CrMHOoKAs',
+            title: 'HTTP request and response for cookies',
+            channel: 'Chrome for Developers',
+            channelUrl: 'https://www.youtube.com/@ChromeDevs',
+            license: 'cc-by',
+            durationSec: 386,
+          },
         },
         {
           title: 'Status codes',

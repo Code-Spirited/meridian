@@ -1,6 +1,6 @@
 import express, { Router } from 'express';
 import { verifyPaymentSchema } from '@meridian/shared';
-import { paymentsEnabled } from '../../config/env.js';
+import { paymentsEnabled, paymentsMode } from '../../config/env.js';
 import { logger } from '../../lib/logger.js';
 import { isValidWebhookSignature } from '../../lib/razorpay.js';
 import { requireAuth } from '../../middleware/auth.js';
@@ -14,7 +14,7 @@ export const paymentsRouter = Router();
 
 /** Tells the website which features are switched on (no secrets, ever). */
 paymentsRouter.get('/config', (_req, res) => {
-  res.json({ paymentsEnabled });
+  res.json({ paymentsEnabled, paymentsMode });
 });
 
 paymentsRouter.post('/courses/:slug/checkout', requireAuth, sensitiveLimiter, async (req, res) => {

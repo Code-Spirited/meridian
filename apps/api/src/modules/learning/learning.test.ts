@@ -112,7 +112,7 @@ describe('progress', () => {
     const res = await agent
       .post(`/api/v1/learn/${SLUG}/lessons/${first!._id}/complete`)
       .expect(200);
-    expect(res.body.progress.percent).toBe(10); // 1 of 10 lessons
+    expect(res.body.progress.percent).toBe(8); // 1 of 12 lessons, rounded
     await agent.post(`/api/v1/learn/${SLUG}/lessons/${first!._id}/complete`).expect(200);
 
     const day = await LearningDay.findOne();
@@ -166,7 +166,7 @@ describe('progress', () => {
       .expect(200);
     expect(stats.body.stats).toMatchObject({
       coursesCompleted: 1,
-      lessonsCompleted: 10,
+      lessonsCompleted: 12,
       streakDays: 1,
       activeToday: true,
     });

@@ -18,7 +18,7 @@ describe('starter content', () => {
   it('can be loaded twice without duplicates', async () => {
     const lessonsBefore = await Lesson.countDocuments();
     await seedStarterContent();
-    expect(await Course.countDocuments()).toBe(3);
+    expect(await Course.countDocuments()).toBe(4);
     expect(await Lesson.countDocuments()).toBe(lessonsBefore);
   });
 
@@ -41,7 +41,7 @@ describe('GET /categories', () => {
         c.courseCount,
       ]),
     );
-    expect(bySlug['web-development']).toBe(1);
+    expect(bySlug['web-development']).toBe(2);
     expect(bySlug['design']).toBe(1);
     expect(bySlug['business']).toBe(0);
   });
@@ -50,7 +50,7 @@ describe('GET /categories', () => {
 describe('GET /courses (Explore)', () => {
   it('lists published courses, newest first', async () => {
     const res = await request(app).get('/api/v1/courses').expect(200);
-    expect(res.body.total).toBe(3);
+    expect(res.body.total).toBe(4);
     expect(res.body.items[0].slug).toBe('how-the-web-works');
     expect(res.body.items[0]).toMatchObject({
       priceCents: 0,
@@ -66,7 +66,10 @@ describe('GET /courses (Explore)', () => {
 
     expect((await request(app).get('/api/v1/courses?level=advanced')).body.total).toBe(0);
     expect((await request(app).get('/api/v1/courses?price=free')).body.total).toBe(3);
-    expect((await request(app).get('/api/v1/courses?price=paid')).body.total).toBe(0);
+    const paid = await request(app).get('/api/v1/courses?price=paid');
+    expect(paid.body.items).toMatchObject([
+      { slug: 'git-and-github-essentials', priceCents: 19_900, currency: 'INR' },
+    ]);
     expect((await request(app).get('/api/v1/courses?duration=short')).body.total).toBe(3);
     expect((await request(app).get('/api/v1/courses?duration=long')).body.total).toBe(0);
   });
@@ -94,7 +97,7 @@ describe('GET /courses (Explore)', () => {
   it('never lists unpublished courses', async () => {
     await Course.updateOne({ slug: 'study-smarter' }, { status: 'draft' });
     const res = await request(app).get('/api/v1/courses').expect(200);
-    expect(res.body.total).toBe(2);
+    expect(res.body.total).toBe(3);
     await request(app).get('/api/v1/courses/study-smarter').expect(404);
   });
 });
@@ -105,7 +108,7 @@ describe('GET /courses/:slug', () => {
     const { course } = res.body;
     expect(course.sections).toHaveLength(3);
     expect(course.sections[0].lessons[0]).toMatchObject({ type: 'article', isPreview: true });
-    expect(course.lessonCount).toBe(10);
+    expect(course.lessonCount).toBe(12); // 10 articles and quizzes, plus 2 YouTube videos
     expect(course.outcomes.length).toBeGreaterThan(0);
   });
 
@@ -126,7 +129,7 @@ describe('GET /instructors/:id', () => {
   it('shows an instructor with their published courses', async () => {
     const team = await User.findOne({ email: TEAM_EMAIL });
     const res = await request(app).get(`/api/v1/instructors/${team!.id}`).expect(200);
-    expect(res.body.instructor).toMatchObject({ name: 'Meridian Team', courseCount: 3 });
+    expect(res.body.instructor).toMatchObject({ name: 'Meridian Team', courseCount: 4 });
     expect(JSON.stringify(res.body)).not.toContain(TEAM_EMAIL); // emails stay private
   });
 

@@ -8,6 +8,7 @@ import {
   FileText,
   Globe,
   ListChecks,
+  FlaskConical,
   Lock,
   PlayCircle,
   type LucideIcon,
@@ -166,6 +167,31 @@ function Curriculum({ course }: { course: CourseDetail }) {
   );
 }
 
+/** Shown while Razorpay runs in test mode, so nobody wonders whether they'll be charged. */
+function TestModeNote() {
+  return (
+    <div className="mt-4 rounded-xl border border-accent/40 bg-accent-soft px-4 py-3 text-[13px] leading-relaxed text-ink">
+      <p className="flex items-center gap-1.5 font-semibold">
+        <FlaskConical className="size-4 text-accent-text" aria-hidden /> Test mode: no real money is
+        charged
+      </p>
+      <p className="mt-1 text-muted">
+        Pay with Razorpay’s{' '}
+        <a
+          href="https://razorpay.com/docs/payments/payments/test-card-details/"
+          target="_blank"
+          rel="noreferrer"
+          className="font-medium text-ink underline underline-offset-4"
+        >
+          test cards or test UPI IDs
+          <span className="sr-only"> (opens Razorpay’s website)</span>
+        </a>
+        . Real cards are refused in test mode.
+      </p>
+    </div>
+  );
+}
+
 /** The main action for this course, depending on who is looking. */
 function EnrollAction({ course }: { course: CourseDetail }) {
   const { data: user } = useMe();
@@ -202,6 +228,7 @@ function EnrollAction({ course }: { course: CourseDetail }) {
           <p className="mt-3 text-[13px] text-muted">
             Create a free account first. It takes a minute.
           </p>
+          {config.paymentsMode === 'test' && <TestModeNote />}
         </>
       );
     }
@@ -239,6 +266,7 @@ function EnrollAction({ course }: { course: CourseDetail }) {
           <Lock className="size-3.5" aria-hidden /> Secure payment by Razorpay. Card and UPI details
           never reach Meridian.
         </p>
+        {config.paymentsMode === 'test' && <TestModeNote />}
       </>
     );
   }

@@ -1,5 +1,5 @@
 import { model, Schema, type InferSchemaType } from 'mongoose';
-import { LESSON_TYPES } from '@meridian/shared';
+import { LESSON_TYPES, YOUTUBE_LICENSES } from '@meridian/shared';
 
 /**
  * One lesson: a video, an article (Markdown text) or a quiz.
@@ -27,6 +27,20 @@ const lessonSchema = new Schema(
       fileKey: { type: String, default: null },
       captions: [{ language: String, label: String, fileKey: String }],
       transcript: { type: String, default: '' },
+      // A YouTube video instead of an uploaded file (see @meridian/shared youtube.ts).
+      youtube: {
+        type: new Schema(
+          {
+            videoId: { type: String, required: true },
+            title: { type: String, required: true },
+            channel: { type: String, required: true },
+            channelUrl: { type: String, required: true },
+            license: { type: String, enum: YOUTUBE_LICENSES, required: true },
+          },
+          { _id: false },
+        ),
+        default: null,
+      },
     },
     article: { body: { type: String, default: '' } }, // Markdown
     quiz: {

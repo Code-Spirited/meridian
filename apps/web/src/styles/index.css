@@ -187,6 +187,17 @@
 }
 
 /* Small entrance animations for dialogs and menus. */
+/* The sign-in panel's sun: a slow, soft glow (only when motion is welcome). */
+@keyframes auth-sun {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.82;
+  }
+}
+
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -319,5 +330,210 @@
 @keyframes slide-in {
   from {
     transform: translateX(100%);
+  }
+}
+
+/* ───────────────────────── Motion: home hero ─────────────────────────
+ * The headline's words float up and come into focus one after another
+ * (each word's delay is set inline in HomeHero.tsx). */
+@keyframes hero-word-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em);
+    filter: blur(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+@keyframes hero-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* A slow golden shimmer that moves across the highlighted words. */
+@keyframes hero-shimmer {
+  to {
+    background-position: -200% center;
+  }
+}
+
+.hero-word {
+  display: inline-block;
+  animation: hero-word-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.hero-word-accent {
+  background: linear-gradient(
+    100deg,
+    #f5b21b 0%,
+    #ffd77a 25%,
+    #f08a3c 50%,
+    #f5b21b 75%,
+    #ffd77a 100%
+  );
+  background-size: 200% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation:
+    hero-word-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both,
+    hero-shimmer 7s linear 1.4s infinite;
+}
+
+.hero-fade {
+  animation: hero-fade-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* The video fades in gently instead of popping when it starts. */
+.hero-video {
+  animation: hero-fade-in 1.4s ease-out both;
+}
+
+/* ───────────────────────── Motion: scroll reveals ─────────────────────────
+ * <Reveal> (components/motion/Reveal.tsx) adds data-shown once an element scrolls
+ * into view; these rules animate it from its hidden starting point. */
+.reveal {
+  --reveal-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition:
+    opacity 0.9s var(--reveal-ease),
+    transform 0.9s var(--reveal-ease),
+    filter 0.9s var(--reveal-ease);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal:not([data-shown]):not(.reveal-stagger) {
+  opacity: 0;
+  filter: blur(6px);
+}
+.reveal-up:not([data-shown]) {
+  transform: translateY(28px);
+}
+.reveal-left:not([data-shown]) {
+  transform: translateX(-48px);
+}
+.reveal-right:not([data-shown]) {
+  transform: translateX(48px);
+}
+.reveal-zoom:not([data-shown]) {
+  transform: scale(0.6);
+}
+
+/* Lists: each card (a grandchild of the Reveal) comes in 80ms after the one before. */
+.reveal-stagger > * > * {
+  transition:
+    opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.reveal-stagger:not([data-shown]) > * > * {
+  opacity: 0;
+  transform: translateY(24px);
+}
+.reveal-stagger > * > :nth-child(2) {
+  transition-delay: 80ms;
+}
+.reveal-stagger > * > :nth-child(3) {
+  transition-delay: 160ms;
+}
+.reveal-stagger > * > :nth-child(4) {
+  transition-delay: 240ms;
+}
+.reveal-stagger > * > :nth-child(5) {
+  transition-delay: 320ms;
+}
+.reveal-stagger > * > :nth-child(n + 6) {
+  transition-delay: 400ms;
+}
+
+/* ───────────────────────── Motion: "How it works" ─────────────────────────
+ * The golden meridian line between the steps, and the glowing marker on each step. */
+.meridian-line {
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--accent) 70%, transparent) 12%,
+    color-mix(in srgb, var(--accent) 70%, transparent) 88%,
+    transparent
+  );
+}
+
+.meridian-dot {
+  background: var(--accent);
+  box-shadow:
+    0 0 0 6px color-mix(in srgb, var(--accent) 22%, transparent),
+    0 0 24px 4px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+/* Scroll-linked effects use the browser's "scroll-driven animations" (Chrome, Edge,
+ * Safari 26+). Other browsers simply show everything still, which is fine. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* The line draws itself downward as the section moves up the screen. */
+    @keyframes meridian-draw {
+      from {
+        transform: scaleY(0);
+      }
+      to {
+        transform: scaleY(1);
+      }
+    }
+    .meridian-line {
+      transform-origin: top;
+      animation: meridian-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 70%;
+    }
+
+    /* Pictures drift a little slower than the page (a "parallax" depth effect). */
+    @keyframes parallax-drift {
+      from {
+        transform: translateY(-5%) scale(1.12);
+      }
+      to {
+        transform: translateY(5%) scale(1.12);
+      }
+    }
+    .parallax {
+      animation: parallax-drift linear both;
+      animation-timeline: view();
+    }
+
+    /* The hero text drifts up and fades as you scroll past it. */
+    @keyframes hero-exit {
+      to {
+        opacity: 0;
+        transform: translateY(-80px);
+      }
+    }
+    .hero-content {
+      animation: hero-exit linear both;
+      animation-timeline: view();
+      animation-range: exit 10% exit 90%;
+    }
+  }
+}
+
+/* People who ask for less motion see everything at once, with no movement or blur. */
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal-stagger > * > * {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .hero-word,
+  .hero-word-accent,
+  .hero-fade,
+  .hero-video {
+    animation: none !important;
   }
 }

@@ -8,6 +8,7 @@ import { Lesson } from '../models/lesson.model.js';
 import { User } from '../models/user.model.js';
 import { recomputeCourseStats } from '../modules/catalog/course-stats.js';
 import { seedCategories } from './categories.js';
+import { gitAndGithubEssentials } from './courses/git-and-github-essentials.js';
 import { howTheWebWorks } from './courses/how-the-web-works.js';
 import { studySmarter } from './courses/study-smarter.js';
 import { visualDesignFundamentals } from './courses/visual-design-fundamentals.js';
@@ -22,6 +23,7 @@ export const starterCourses: SeedCourse[] = [
   howTheWebWorks,
   studySmarter,
   visualDesignFundamentals,
+  gitAndGithubEssentials,
 ];
 export const TEAM_EMAIL = 'team@meridian.local';
 const SECONDS_PER_QUIZ_QUESTION = 45;
@@ -52,6 +54,17 @@ async function upsertCategories() {
 }
 
 function lessonDocument(courseId: Types.ObjectId, lesson: SeedLesson) {
+  if (lesson.type === 'video') {
+    const { durationSec, ...youtube } = lesson.youtube!;
+    return {
+      courseId,
+      title: lesson.title,
+      type: 'video',
+      isPreview: lesson.isPreview ?? false,
+      durationSec,
+      video: { fileKey: null, captions: [], transcript: '', youtube },
+    };
+  }
   if (lesson.type === 'article') {
     return {
       courseId,
@@ -106,7 +119,7 @@ async function upsertCourse(seed: SeedCourse, instructorId: Types.ObjectId, publ
     categoryId: category._id,
     tags: seed.tags,
     level: seed.level,
-    priceCents: 0,
+    priceCents: seed.priceCents ?? 0,
     currency: PLATFORM_CURRENCY,
     outcomes: seed.outcomes,
     requirements: seed.requirements,

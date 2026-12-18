@@ -47,7 +47,8 @@ export function createApp() {
         directives: {
           'default-src': ["'self'"],
           'script-src': ["'self'", 'https://*.razorpay.com'],
-          'frame-src': ["'self'", 'https://*.razorpay.com'],
+          // Razorpay's payment window, and YouTube's privacy-enhanced player for video lessons.
+          'frame-src': ["'self'", 'https://*.razorpay.com', 'https://www.youtube-nocookie.com'],
           'connect-src': ["'self'", 'https://*.razorpay.com'],
           'img-src': ["'self'", 'data:', 'blob:', 'https://*.razorpay.com'],
           // Videos in the cloud play from signed links to the storage service itself.
