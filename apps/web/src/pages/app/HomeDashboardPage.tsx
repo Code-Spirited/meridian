@@ -7,11 +7,11 @@ import {
   Compass,
   Flame,
   MailWarning,
-  Sparkles,
   type LucideIcon,
 } from 'lucide-react';
 import { Link } from 'react-router';
 import type { LearningStats, MyCourse } from '@meridian/shared';
+import { AnimatedNumber } from '../../components/motion/AnimatedNumber';
 import { buttonStyles } from '../../components/ui/button';
 import { useMe } from '../../features/auth/auth.api';
 import { ResendVerificationButton } from '../../features/auth/ResendVerificationButton';
@@ -56,14 +56,14 @@ function Stat({
   tone: string;
 }) {
   return (
-    <div className="flex items-center gap-4 px-5 py-5 sm:px-6">
+    <div className="flex flex-col items-start gap-3 px-4 py-5 sm:flex-row sm:items-center sm:gap-4 sm:px-6">
       <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl', tone)}>
         <Icon className="size-5" strokeWidth={1.9} aria-hidden />
       </span>
       <div className="min-w-0">
-        <p className="eyebrow truncate text-muted">{label}</p>
+        <p className="eyebrow text-[11px] text-muted sm:text-[12px]">{label}</p>
         <p className="mt-1 font-display text-[28px] leading-none font-semibold text-ink tabular-nums">
-          {value.toLocaleString()}
+          <AnimatedNumber value={value} />
           {unit && <span className="ml-1 font-sans text-sm font-medium text-muted">{unit}</span>}
         </p>
       </div>
@@ -172,13 +172,13 @@ function TodayCard({ stats, next }: { stats: LearningStats | undefined; next?: M
   return (
     <section
       aria-labelledby="today-title"
-      className="relative overflow-hidden rounded-card border border-line bg-surface p-6"
+      className="relative flex flex-col overflow-hidden rounded-card border border-line bg-surface p-6 sm:p-7"
     >
       <div
         aria-hidden
         className="absolute -top-20 -right-20 size-48 rounded-full bg-accent/25 blur-3xl"
       />
-      <div className="relative">
+      <div className="relative flex flex-1 flex-col">
         <p className="eyebrow text-muted">Today</p>
         <h2 id="today-title" className="mt-2 text-xl font-semibold tracking-tight text-ink">
           {active ? 'Goal reached. Nice work!' : 'One lesson a day'}
@@ -213,12 +213,12 @@ function TodayCard({ stats, next }: { stats: LearningStats | undefined; next?: M
             ? `Best streak: ${stats.longestStreak} ${stats.longestStreak === 1 ? 'day' : 'days'}`
             : '\u00a0'}
         </p>
-        {!active && (
-          <Link to={href} className={cn(buttonStyles('secondary', 'sm'), 'mt-5')}>
-            {next?.nextLesson ? 'Do today’s lesson' : 'Find a course'}
+        <div className="mt-auto pt-6">
+          <Link to={href} className={buttonStyles('secondary')}>
+            {!next?.nextLesson ? 'Find a course' : active ? 'Keep going' : 'Do today’s lesson'}
             <ArrowRight className="size-4" aria-hidden />
           </Link>
-        )}
+        </div>
       </div>
     </section>
   );
@@ -329,7 +329,7 @@ export function HomeDashboardPage() {
   const setupDone = steps.every((s) => s.done);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-10 px-5 py-10 sm:px-8 sm:py-14">
+    <div className="page-frame space-y-10">
       <header className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <p className="eyebrow text-muted">{today}</p>
@@ -340,9 +340,6 @@ export function HomeDashboardPage() {
             {encouragement(stats, Boolean(current))}
           </p>
         </div>
-        <Link to="/courses" className={buttonStyles('secondary')}>
-          <Sparkles className="size-4 text-accent-text" aria-hidden /> Explore courses
-        </Link>
       </header>
 
       {!user.emailVerified && (
@@ -363,16 +360,27 @@ export function HomeDashboardPage() {
 
       {stats && <StatsStrip stats={stats} />}
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
-        <div className="space-y-8">
-          {current ? <ContinueCard item={current} /> : <StartCard />}
-          <InProgressList items={others.slice(0, 3)} />
-        </div>
-        <div className="space-y-6">
-          {!setupDone && <SetupCard steps={steps} />}
-          <TodayCard stats={stats} next={current} />
-        </div>
+      {/* Row 1: the two main cards, side by side and always the same height. */}
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+        {current ? <ContinueCard item={current} /> : <StartCard />}
+        <TodayCard stats={stats} next={current} />
       </div>
+
+      {/* Row 2 (only when there is something to show): other courses and account setup. */}
+      {(others.length > 0 || !setupDone) && (
+        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+          {others.length > 0 && (
+            <div className={cn(setupDone && 'xl:col-span-2')}>
+              <InProgressList items={others.slice(0, 3)} />
+            </div>
+          )}
+          {!setupDone && (
+            <div className={cn(others.length === 0 && 'xl:col-span-2')}>
+              <SetupCard steps={steps} />
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -17,6 +17,7 @@ import { APP_NAME, formatPrice } from '@meridian/shared';
 import { Reveal } from '../../components/motion/Reveal';
 import { buttonStyles } from '../../components/ui/button';
 import { cn } from '../../lib/cn';
+import { useMe } from '../auth/auth.api';
 import { useCourses } from '../catalog/catalog.api';
 
 /*
@@ -84,7 +85,7 @@ const FEATURES: Feature[] = [
 
 export function WhyMeridian() {
   return (
-    <section aria-labelledby="why-title" className="mx-auto max-w-6xl px-5 pt-24 sm:px-8 sm:pt-32">
+    <section aria-labelledby="why-title" className="mx-auto max-w-7xl px-5 pt-24 sm:px-8 sm:pt-32">
       <SectionHeading
         id="why-title"
         eyebrow={`Why learn with ${APP_NAME}`}
@@ -159,7 +160,7 @@ export function FreeAndPaid() {
   return (
     <section
       aria-labelledby="price-title"
-      className="mx-auto max-w-6xl px-5 pt-24 sm:px-8 sm:pt-32"
+      className="mx-auto max-w-7xl px-5 pt-24 sm:px-8 sm:pt-32"
     >
       <SectionHeading
         id="price-title"
@@ -255,7 +256,7 @@ export function TeachBand() {
   return (
     <section
       aria-labelledby="teach-title"
-      className="mx-auto max-w-6xl px-5 pt-24 sm:px-8 sm:pt-32"
+      className="mx-auto max-w-7xl px-5 pt-24 sm:px-8 sm:pt-32"
     >
       <Reveal>
         <div className="grid items-center gap-8 rounded-[var(--radius-panel)] border border-line bg-surface-2 p-8 sm:p-12 md:grid-cols-[auto_1fr_auto]">
@@ -335,10 +336,11 @@ export function Faq() {
 /* ─── Final call to action ──────────────────────────────────────────────── */
 
 export function FinalCta() {
+  const { data: user } = useMe();
   return (
     <section aria-labelledby="cta-title" className="px-5 pt-24 pb-24 sm:px-8 sm:pt-32">
       <Reveal variant="zoom">
-        <div className="relative isolate mx-auto max-w-6xl overflow-hidden rounded-[28px] bg-[#0b0a24] px-8 py-16 text-center text-white sm:px-16 sm:py-20">
+        <div className="relative isolate mx-auto max-w-7xl overflow-hidden rounded-[28px] bg-[#0b0a24] px-8 py-16 text-center text-white sm:px-16 sm:py-20">
           {/* Luminous gradient light, the brand's sunrise colours. */}
           <div aria-hidden className="absolute inset-0 -z-10">
             <div className="absolute -top-32 -left-20 size-[420px] rounded-full bg-[#4f46e5]/60 blur-[100px]" />
@@ -352,17 +354,19 @@ export function FinalCta() {
             Your next skill is <span className="text-glow-gradient">one lesson away</span>
           </h2>
           <p className="mx-auto mt-5 max-w-xl text-lg text-white/80">
-            Create your free account in under a minute and start learning today.
+            {user
+              ? 'Pick up where you left off, or start something new today.'
+              : 'Create your free account in under a minute and start learning today.'}
           </p>
           <div className="mt-9 flex flex-wrap justify-center gap-3">
             <Link
-              to="/signup"
+              to={user ? '/home' : '/signup'}
               className={cn(
                 buttonStyles('secondary', 'lg'),
                 'border-0 bg-white text-[#0f1430] hover:bg-white/90',
               )}
             >
-              Start Learning for Free
+              {user ? 'Go to My Dashboard' : 'Start Learning for Free'}
             </Link>
             <Link
               to="/courses"

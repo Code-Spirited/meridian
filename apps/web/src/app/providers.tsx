@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
+import { domAnimation, LazyMotion, MotionConfig } from 'motion/react';
 import { Toaster } from 'sonner';
 import { meQueryKey } from '../features/auth/auth.api';
 import { ThemeProvider, useTheme } from '../features/theme/ThemeProvider';
@@ -44,9 +45,15 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-        <SessionWatcher />
-        {children}
-        <ThemedToaster />
+        {/* Animations (Motion): only the small "DOM animation" feature set is loaded, and
+            people who ask their device for reduced motion get instant changes instead. */}
+        <LazyMotion features={domAnimation} strict>
+          <MotionConfig reducedMotion="user">
+            <SessionWatcher />
+            {children}
+            <ThemedToaster />
+          </MotionConfig>
+        </LazyMotion>
       </ThemeProvider>
     </QueryClientProvider>
   );

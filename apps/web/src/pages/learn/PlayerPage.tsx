@@ -313,7 +313,7 @@ function PlayerBody({
               </>
             ) : data.lesson.type === 'quiz' && data.lesson.quiz ? (
               <QuizLesson
-                key={lessonId}
+                key={`quiz-${lessonId}`}
                 slug={slug}
                 lesson={data.lesson}
                 bestScore={data.bestScore}
@@ -322,7 +322,7 @@ function PlayerBody({
               />
             ) : data.lesson.type === 'video' ? (
               <VideoLesson
-                key={lessonId}
+                key={`video-${lessonId}`}
                 slug={slug}
                 data={data}
                 onWatched={() =>
@@ -371,7 +371,7 @@ function PlayerBody({
 
             {data && user && (
               <TutorPanel
-                key={lessonId}
+                key={`tutor-${lessonId}`}
                 slug={slug}
                 lessonId={lessonId}
                 lessonType={data.lesson.type}

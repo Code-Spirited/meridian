@@ -16,6 +16,8 @@ export const uniqueEmail = (name: string) =>
  * The test fails with a readable list if anything is found.
  */
 export async function expectAccessible(page: Page, where: string) {
+  // Scan the settled page, not content dimmed while new results load.
+  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();

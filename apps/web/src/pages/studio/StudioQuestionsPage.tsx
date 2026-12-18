@@ -16,7 +16,7 @@ export function StudioQuestionsPage() {
   const [filter, setFilter] = useState<'unanswered' | 'all'>('unanswered');
   const { data: questions, isPending } = useStudioQuestions(filter);
   return (
-    <div className="mx-auto max-w-4xl px-5 py-10 sm:px-8 sm:py-12">
+    <div className="page-frame page-narrow">
       <Link to="/studio" className="text-sm text-muted hover:text-ink hover:underline">
         ← Studio
       </Link>

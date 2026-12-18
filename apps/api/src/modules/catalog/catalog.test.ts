@@ -22,6 +22,20 @@ describe('starter content', () => {
     expect(await Lesson.countDocuments()).toBe(lessonsBefore);
   });
 
+  it('keeps lesson, question and answer ids when loaded again (so progress is never orphaned)', async () => {
+    const snapshot = async () =>
+      (await Lesson.find().select('+quiz.questions.correctOptionIds').sort({ _id: 1 }).lean()).map(
+        (l) =>
+          JSON.stringify([
+            l._id,
+            l.quiz?.questions?.map((q) => [q._id, q.options.map((o) => o._id), q.correctOptionIds]),
+          ]),
+      );
+    const before = await snapshot();
+    await seedStarterContent();
+    expect(await snapshot()).toEqual(before);
+  });
+
   it('never invents enrollments or ratings', async () => {
     const courses = await Course.find().lean();
     for (const course of courses) {

@@ -4,6 +4,7 @@ import type { MyCourse } from '@meridian/shared';
 import { CourseCover } from '../../components/course/CourseCover';
 import { buttonStyles } from '../../components/ui/button';
 import { cn } from '../../lib/cn';
+import { plural } from '../../lib/plural';
 
 const lessonIcon = { video: PlayCircle, article: FileText, quiz: ListChecks } as const;
 
@@ -50,7 +51,7 @@ export function ContinueCard({ item, className }: { item: MyCourse; className?: 
           <div className="mt-7">
             <div className="flex items-baseline justify-between text-[13px]">
               <span className="text-white/80">
-                {completedLessonCount} of {course.lessonCount} lessons
+                {completedLessonCount} of {plural(course.lessonCount, 'lesson')}
               </span>
               <span className="font-mono font-medium text-[#ffd27a] tabular-nums">
                 {enrollment.percent}%
@@ -93,7 +94,8 @@ export function ContinueCard({ item, className }: { item: MyCourse; className?: 
               color={course.category.color}
               imageUrl={course.coverImageUrl}
               category={course.category.slug}
-              className="aspect-auto h-full rounded-none"
+              centered
+              className="rounded-none"
             />
           </div>
         </div>

@@ -10,7 +10,7 @@ export function WishlistPage() {
   usePageTitle('Wishlist');
   const { data: courses, isPending } = useWishlist();
   return (
-    <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-12">
+    <div className="page-frame">
       <h1 className="text-3xl font-bold tracking-tight text-ink">Wishlist</h1>
       <p className="mt-2 text-muted">Courses you saved for later. Tap the heart to remove one.</p>
       <div className="mt-8">

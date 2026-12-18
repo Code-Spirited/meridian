@@ -15,7 +15,7 @@ export function PurchasesPage() {
   usePageTitle('Purchases');
   const { data: orders, isPending } = useMyOrders();
   return (
-    <div className="mx-auto max-w-3xl px-5 py-10 sm:px-8 sm:py-12">
+    <div className="page-frame page-narrow">
       <h1 className="text-3xl font-bold tracking-tight text-ink">Purchases</h1>
       <p className="mt-2 text-muted">
         Courses you’ve bought. Payments are handled securely by Razorpay.

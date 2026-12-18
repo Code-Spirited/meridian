@@ -20,6 +20,7 @@ import { Spinner } from '../../components/ui/loader';
 import { useCourseMutations } from '../../features/studio/studio.api';
 import { ApiRequestError } from '../../lib/api';
 import { useStudioCourseContext } from './StudioCourseLayout';
+import { plural } from '../../lib/plural';
 
 const typeIcon: Record<LessonType, LucideIcon> = {
   article: FileText,
@@ -130,7 +131,7 @@ export function CourseCurriculumPage() {
   return (
     <div className="space-y-6">
       <p className="text-sm text-muted">
-        {course.sections.length} sections · {allLessons.length} lessons ·{' '}
+        {plural(course.sections.length, 'section')} · {plural(allLessons.length, 'lesson')} ·{' '}
         {formatDuration(course.totalDurationSec)}. Use the arrows to reorder; lessons move between
         sections at the edges.
       </p>

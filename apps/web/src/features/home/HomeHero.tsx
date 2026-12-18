@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { buttonStyles } from '../../components/ui/button';
 import { cn } from '../../lib/cn';
+import { useMe } from '../auth/auth.api';
 import { RotatingText } from './RotatingText';
 
 /** The second line of the headline changes; the first phrase is the one screen readers hear. */
@@ -31,6 +32,7 @@ function prefersStillHero(): boolean {
  * The scene is dark in both themes, so its text colours are fixed rather than theme tokens.
  */
 export function HomeHero() {
+  const { data: user } = useMe();
   const [still] = useState(prefersStillHero);
   const [playing, setPlaying] = useState(!still);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -83,7 +85,7 @@ export function HomeHero() {
         <div className="absolute inset-x-0 bottom-0 h-[3px] bg-brand-gradient opacity-90" />
       </div>
 
-      <div className="hero-content mx-auto flex min-h-[min(88vh,820px)] max-w-6xl items-center px-5 py-20 sm:px-8 sm:py-28">
+      <div className="hero-content container-wide flex min-h-[min(88vh,820px)] items-center py-20 sm:py-28">
         <div className="max-w-[780px]">
           <p
             className="hero-fade inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-3.5 py-1.5 text-[13px] font-medium text-[#ece6ff] backdrop-blur-md"
@@ -123,13 +125,14 @@ export function HomeHero() {
               Explore Courses <ArrowRight className="size-4" aria-hidden />
             </Link>
             <Link
-              to="/signup"
+              to={user ? '/home' : '/signup'}
               className={cn(
                 buttonStyles('ghost', 'lg'),
                 'border border-white/25 bg-white/[0.08] text-white backdrop-blur-md hover:bg-white/15 focus-visible:outline-[#ffb21e]',
               )}
             >
-              Start Learning for Free
+              {/* Someone already signed in goes on learning instead of signing up again. */}
+              {user ? 'Go to My Dashboard' : 'Start Learning for Free'}
             </Link>
           </div>
 

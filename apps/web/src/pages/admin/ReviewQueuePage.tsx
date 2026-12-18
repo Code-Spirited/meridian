@@ -25,7 +25,7 @@ export function ReviewQueuePage() {
   const [note, setNote] = useState('');
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8 px-5 py-10 sm:px-8 sm:py-12">
+    <div className="page-frame space-y-8">
       <header>
         <p className="text-sm font-semibold text-accent-text">Admin</p>
         <h1 className="mt-1 text-3xl font-bold tracking-tight text-ink sm:text-4xl">

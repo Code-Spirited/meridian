@@ -34,6 +34,7 @@ import { ApiRequestError } from '../../lib/api';
 import { cn } from '../../lib/cn';
 import { usePageTitle } from '../../lib/usePageTitle';
 import { NotFoundPage } from '../NotFoundPage';
+import { plural } from '../../lib/plural';
 
 const lessonIcon: Record<LessonType, LucideIcon> = {
   video: PlayCircle,
@@ -83,7 +84,7 @@ function Curriculum({ course }: { course: CourseDetail }) {
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
         <p>
-          {course.sections.length} sections · {course.lessonCount} lessons ·{' '}
+          {plural(course.sections.length, 'section')} · {plural(course.lessonCount, 'lesson')} ·{' '}
           {formatDuration(course.totalDurationSec)} total
         </p>
         <button
@@ -120,7 +121,8 @@ function Curriculum({ course }: { course: CourseDetail }) {
                     {section.title}
                   </span>
                   <span className="shrink-0 text-[13px] text-muted">
-                    {section.lessons.length} lessons · {formatDuration(section.durationSec)}
+                    {plural(section.lessons.length, 'lesson')} ·{' '}
+                    {formatDuration(section.durationSec)}
                   </span>
                 </button>
               </h3>
@@ -350,9 +352,18 @@ function EnrollCard({ course }: { course: CourseDetail }) {
   };
   const includes = [
     { icon: Clock, text: `${formatDuration(course.totalDurationSec)} of learning` },
-    counts.video > 0 && { icon: PlayCircle, text: `${counts.video} video lessons` },
-    counts.reading > 0 && { icon: FileText, text: `${counts.reading} reading lessons` },
-    counts.quiz > 0 && { icon: ListChecks, text: `${counts.quiz} quizzes with explanations` },
+    counts.video > 0 && {
+      icon: PlayCircle,
+      text: `${counts.video} video ${counts.video === 1 ? 'lesson' : 'lessons'}`,
+    },
+    counts.reading > 0 && {
+      icon: FileText,
+      text: `${counts.reading} reading ${counts.reading === 1 ? 'lesson' : 'lessons'}`,
+    },
+    counts.quiz > 0 && {
+      icon: ListChecks,
+      text: `${counts.quiz} ${counts.quiz === 1 ? 'quiz' : 'quizzes'} with explanations`,
+    },
     { icon: BarChart3, text: `${levelLabel[course.level]} level` },
   ].filter(Boolean) as { icon: LucideIcon; text: string }[];
 
@@ -410,7 +421,7 @@ export function CoursePage() {
       >
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-muted">
           <Link to="/courses" className="hover:text-ink hover:underline">
-            Explore
+            Courses
           </Link>
           <ChevronRight className="size-3.5" aria-hidden />
           <Link
@@ -448,7 +459,7 @@ export function CoursePage() {
             <Clock className="size-4" aria-hidden /> {formatDuration(course.totalDurationSec)}
           </li>
           <li className="inline-flex items-center gap-2">
-            <BookOpen className="size-4" aria-hidden /> {course.lessonCount} lessons
+            <BookOpen className="size-4" aria-hidden /> {plural(course.lessonCount, 'lesson')}
           </li>
           <li className="inline-flex items-center gap-2">
             <Globe className="size-4" aria-hidden /> {languageName(course.language)}

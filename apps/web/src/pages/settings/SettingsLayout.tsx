@@ -8,7 +8,7 @@ const tabs = [
 
 export function SettingsLayout() {
   return (
-    <div className="mx-auto max-w-3xl px-5 py-10 sm:px-8 sm:py-12">
+    <div className="page-frame page-narrow">
       <h1 className="text-3xl font-bold tracking-tight text-ink">Settings</h1>
       <nav aria-label="Settings" className="mt-6 flex gap-1 border-b border-line">
         {tabs.map((tab) => (

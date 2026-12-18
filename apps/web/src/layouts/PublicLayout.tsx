@@ -1,3 +1,4 @@
+import { m } from 'motion/react';
 import { Link, NavLink, Outlet } from 'react-router';
 import { APP_NAME } from '@meridian/shared';
 import { buttonStyles } from '../components/ui/button';
@@ -23,7 +24,7 @@ export function PublicLayout() {
       </a>
 
       <header className="sticky top-0 z-40 border-b border-line/70 bg-bg/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
+        <div className="container-wide flex h-16 items-center justify-between">
           <Link to="/" aria-label={`${APP_NAME} home`} className="rounded-lg">
             <Logo nameClassName="max-[420px]:hidden" />
           </Link>
@@ -39,21 +40,32 @@ export function PublicLayout() {
                 className={({ isActive }) =>
                   cn(
                     'relative rounded-lg px-2.5 py-2 text-[15px] font-medium transition-colors hover:text-ink sm:px-3.5',
-                    isActive
-                      ? 'text-ink after:absolute after:inset-x-2.5 sm:after:inset-x-3.5 after:-bottom-[13px] after:h-0.5 after:rounded-full after:bg-brand-gradient'
-                      : 'text-muted',
+                    isActive ? 'text-ink' : 'text-muted',
                   )
                 }
               >
-                {item.label}
+                {({ isActive }) => (
+                  <>
+                    {item.label}
+                    {/* One shared underline that glides to the active item (Motion layoutId). */}
+                    {isActive && (
+                      <m.span
+                        layoutId="public-nav-underline"
+                        aria-hidden
+                        className="absolute inset-x-2.5 -bottom-[13px] h-0.5 rounded-full bg-brand-gradient sm:inset-x-3.5"
+                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      />
+                    )}
+                  </>
+                )}
               </NavLink>
             ))}
             <span aria-hidden className="mx-2 h-5 w-px bg-line max-sm:hidden" />
             <ThemeToggle />
             {!isPending &&
               (user ? (
-                <Link to="/home" className={cn(buttonStyles('primary', 'sm'), 'ml-2')}>
-                  My dashboard
+                <Link to="/home" className={cn(buttonStyles('primary', 'sm'), 'ml-1 sm:ml-2')}>
+                  My Dashboard
                 </Link>
               ) : (
                 <>
@@ -77,7 +89,7 @@ export function PublicLayout() {
       </main>
 
       <footer className="border-t border-line bg-surface-2">
-        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.6fr_1fr_1fr]">
+        <div className="container-wide grid gap-10 py-14 md:grid-cols-[1.6fr_1fr_1fr]">
           <div>
             <Logo />
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">
@@ -127,7 +139,7 @@ export function PublicLayout() {
           </nav>
         </div>
         <div className="border-t border-line">
-          <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <div className="container-wide flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
             <p className="font-mono text-[12px] text-muted">
               © {new Date().getFullYear()} {APP_NAME}
             </p>

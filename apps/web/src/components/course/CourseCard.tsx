@@ -6,6 +6,7 @@ import { WishlistHeart } from '../../features/community/WishlistButton';
 import { cn } from '../../lib/cn';
 import { categoryStyle } from './category';
 import { CourseCover } from './CourseCover';
+import { plural } from '../../lib/plural';
 
 const levelLabel = {
   beginner: 'Beginner',
@@ -74,7 +75,7 @@ export function CourseCard({
               </li>
               <li className="inline-flex items-center gap-1.5">
                 <BookOpen className="size-3.5" aria-hidden />
-                {course.lessonCount} lessons
+                {plural(course.lessonCount, 'lesson')}
               </li>
             </ul>
             <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-4">

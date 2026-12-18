@@ -51,7 +51,7 @@ export function HowItWorks() {
   return (
     <section
       aria-labelledby="how-title"
-      className="mx-auto max-w-6xl overflow-x-clip px-5 pt-24 sm:px-8 sm:pt-32"
+      className="mx-auto max-w-7xl overflow-x-clip px-5 pt-24 sm:px-8 sm:pt-32"
     >
       <Reveal className="mx-auto max-w-2xl text-center">
         <p className="eyebrow text-accent-text">How {APP_NAME} works</p>

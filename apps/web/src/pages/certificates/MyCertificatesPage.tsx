@@ -12,7 +12,7 @@ export function MyCertificatesPage() {
   usePageTitle('Certificates');
   const { data: certificates, isPending } = useMyCertificates();
   return (
-    <div className="mx-auto max-w-4xl px-5 py-10 sm:px-8 sm:py-12">
+    <div className="page-frame page-narrow">
       <h1 className="text-3xl font-bold tracking-tight text-ink">Certificates</h1>
       <p className="mt-2 text-muted">
         Earned by finishing a course: every lesson done, every quiz passed. Each has a public link

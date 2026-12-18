@@ -42,6 +42,7 @@ test.describe('J1 · a visitor looks around', () => {
     await page.getByRole('searchbox').first().fill('web');
     await page.getByRole('searchbox').first().press('Enter');
     await expect(page).toHaveURL(/\/courses\?q=web/);
+    await expect(page.locator('[aria-busy="true"]')).toHaveCount(0); // results settled
     await expect(page.getByRole('link', { name: /How the Web Works/ }).first()).toBeVisible();
     await expectAccessible(page, 'Explore with a search');
 

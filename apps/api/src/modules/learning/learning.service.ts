@@ -50,12 +50,26 @@ function orderedLessonIds(course: { sections: { lessonIds: Types.ObjectId[] }[] 
   return course.sections.flatMap((s) => s.lessonIds.map((id) => id.toString()));
 }
 
-function toEnrollmentInfo(e: EnrollmentDocument): EnrollmentInfo {
+/**
+ * The learner's progress, measured against the course's lessons as they are NOW.
+ * The stored percent and lesson list can go stale (an instructor adds or removes a lesson
+ * after the learner finished some), so they are never trusted as they are: completed
+ * lessons that no longer exist are left out, and the percent is worked out again.
+ */
+function toEnrollmentInfo(
+  e: Pick<EnrollmentDocument, 'createdAt' | 'completedLessonIds' | 'lastLessonId' | 'completedAt'>,
+  order: string[],
+): EnrollmentInfo {
+  const inCourse = new Set(order);
+  const completed = e.completedLessonIds
+    .map((id) => id.toString())
+    .filter((id) => inCourse.has(id));
+  const last = e.lastLessonId?.toString() ?? null;
   return {
     enrolledAt: e.createdAt.toISOString(),
-    completedLessonIds: e.completedLessonIds.map((id) => id.toString()),
-    percent: e.percent,
-    lastLessonId: e.lastLessonId?.toString() ?? null,
+    completedLessonIds: completed,
+    percent: order.length ? Math.round((completed.length / order.length) * 100) : 0,
+    lastLessonId: last && inCourse.has(last) ? last : null,
     completedAt: e.completedAt?.toISOString() ?? null,
   };
 }
@@ -100,7 +114,7 @@ export async function enroll(userId: string, slug: string): Promise<EnrollmentIn
   const created = !result.lastErrorObject?.updatedExisting;
   if (created)
     await Course.updateOne({ _id: course._id }, { $inc: { 'stats.enrollmentCount': 1 } });
-  return toEnrollmentInfo(result.value!);
+  return toEnrollmentInfo(result.value!, orderedLessonIds(course));
 }
 
 // ─── The player ──────────────────────────────────────────────────────────────
@@ -167,7 +181,7 @@ export async function getPlayerOutline(
       lessonCount: sections.reduce((n, s) => n + s.lessons.length, 0),
       sections,
     },
-    enrollment: enrollment ? toEnrollmentInfo(enrollment) : null,
+    enrollment: enrollment ? toEnrollmentInfo(enrollment, orderedLessonIds(course)) : null,
     isStaff: staff,
     status: course.status as PlayerOutlineResponse['status'],
   };
@@ -366,7 +380,11 @@ async function completeLessonInternal(
   const certificateCode = enrollment.completedAt
     ? await issueCertificate(userId, course._id)
     : null;
-  return { progress: toEnrollmentInfo(enrollment), courseJustCompleted, certificateCode };
+  return {
+    progress: toEnrollmentInfo(enrollment, lessonIds),
+    courseJustCompleted,
+    certificateCode,
+  };
 }
 
 /** Marks an article as done. Quizzes are completed by passing them (see submitQuiz). */
@@ -446,7 +464,10 @@ export async function submitQuiz(
       certificateCode = outcome.certificateCode;
     } else {
       await recordActivity(userId, timeZone, 0, 0); // practicing counts for the streak
-      progress = toEnrollmentInfo((await Enrollment.findById(enrollment._id))!);
+      progress = toEnrollmentInfo(
+        (await Enrollment.findById(enrollment._id))!,
+        orderedLessonIds(course),
+      );
     }
   }
 
@@ -566,11 +587,10 @@ export async function listMyCourses(userId: string): Promise<MyCourse[]> {
     // Count against the course's lessons as they are NOW: the stored percent goes stale
     // when lessons are added or replaced after the learner finished some.
     const completedLessonCount = order.filter((id) => done.has(id)).length;
-    const percent = order.length ? Math.round((completedLessonCount / order.length) * 100) : 0;
     return [
       {
         course: toSummary(course),
-        enrollment: { ...toEnrollmentInfo(e), percent },
+        enrollment: toEnrollmentInfo(e as never, order),
         completedLessonCount,
         nextLesson: next ? { id: nextId!, title: next.title, type: next.type as LessonType } : null,
         lastAccessedAt: e.lastAccessedAt.toISOString(),
@@ -582,8 +602,19 @@ export async function listMyCourses(userId: string): Promise<MyCourse[]> {
 export async function getLearningStats(userId: string, timeZone: string): Promise<LearningStats> {
   const [days, enrollments] = await Promise.all([
     LearningDay.find({ userId }).sort({ day: -1 }).limit(1000).lean(),
-    Enrollment.find({ userId, status: 'active' }, { completedAt: 1, completedLessonIds: 1 }).lean(),
+    Enrollment.find(
+      { userId, status: 'active' },
+      { completedAt: 1, completedLessonIds: 1, courseId: 1 },
+    ).lean(),
   ]);
+  // Only lessons that still exist count (see toEnrollmentInfo for why).
+  const courses = await Course.find(
+    { _id: trusted({ $in: enrollments.map((e) => e.courseId) }) },
+    { sections: 1 },
+  ).lean();
+  const lessonsByCourse = new Map(
+    courses.map((c) => [c._id.toString(), new Set(orderedLessonIds(c as never))]),
+  );
   const today = dayKey(new Date(), timeZone);
   const { current, longest } = computeStreaks(
     days.map((d) => d.day),
@@ -594,7 +625,10 @@ export async function getLearningStats(userId: string, timeZone: string): Promis
     longestStreak: longest,
     activeToday: days[0]?.day === today,
     minutesLearned: days.reduce((sum, d) => sum + (d.minutes ?? 0), 0),
-    lessonsCompleted: enrollments.reduce((sum, e) => sum + e.completedLessonIds.length, 0),
+    lessonsCompleted: enrollments.reduce((sum, e) => {
+      const current = lessonsByCourse.get(e.courseId.toString());
+      return sum + e.completedLessonIds.filter((id) => current?.has(id.toString())).length;
+    }, 0),
     coursesCompleted: enrollments.filter((e) => e.completedAt).length,
     coursesInProgress: enrollments.filter((e) => !e.completedAt).length,
   };

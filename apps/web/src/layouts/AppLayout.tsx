@@ -9,7 +9,7 @@ import {
   LayoutDashboard,
   Heart,
   MessagesSquare,
-  Home,
+  LayoutGrid,
   LibraryBig,
   LogOut,
   Settings,
@@ -42,7 +42,7 @@ interface NavItem {
 }
 
 const baseNavItems: NavItem[] = [
-  { to: '/home', label: 'Home', icon: Home, end: true },
+  { to: '/home', label: 'Dashboard', icon: LayoutGrid, end: true },
   { to: '/courses', label: 'Courses', icon: LibraryBig },
   { to: '/learn', label: 'My Learning', icon: BookOpen, end: true },
   { to: '/wishlist', label: 'Wishlist', icon: Heart },
@@ -191,8 +191,8 @@ export function AppLayout() {
       {/* Sidebar: tablets and larger */}
       <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-surface px-3 py-5 md:flex">
         <Link
-          to="/home"
-          aria-label={`${APP_NAME} home`}
+          to="/"
+          aria-label={`${APP_NAME} home page`}
           className="mb-8 flex h-10 items-center px-3 md:max-lg:justify-center md:max-lg:px-0"
         >
           {/* Wrappers decide which version shows; the logo itself always displays. */}
@@ -209,8 +209,6 @@ export function AppLayout() {
           ))}
         </nav>
         <div className="flex flex-col gap-1 border-t border-line pt-4 md:max-lg:items-center">
-          <ThemeToggle variant="full" className="w-full rounded-xl md:max-lg:hidden" />
-          <ThemeToggle className="lg:hidden" />
           <button
             type="button"
             title="Sign out"
@@ -228,11 +226,11 @@ export function AppLayout() {
       <div className="flex min-w-0 flex-col pb-20 md:pb-0">
         {/* Top bar */}
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-line/70 bg-bg/85 px-5 backdrop-blur-md sm:px-8">
-          <Link to="/home" aria-label={`${APP_NAME} home`} className="md:hidden">
+          <Link to="/" aria-label={`${APP_NAME} home page`} className="md:hidden">
             <Logo />
           </Link>
           <div className="ml-auto flex items-center gap-2">
-            <ThemeToggle className="md:hidden" />
+            <ThemeToggle />
             <NotificationsBell />
             <UserMenu />
           </div>

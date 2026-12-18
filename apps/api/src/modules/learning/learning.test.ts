@@ -120,6 +120,24 @@ describe('progress', () => {
     expect(day!.minutes).toBe(Math.round(first!.durationSec / 60));
   });
 
+  it('measures progress against the lessons a course has NOW (removed lessons stop counting)', async () => {
+    const agent = await enrolledAgent();
+    const [first, second] = await lessonsInOrder();
+    await agent.post(`/api/v1/learn/${SLUG}/lessons/${first!._id}/complete`).expect(200);
+    await agent.post(`/api/v1/learn/${SLUG}/lessons/${second!._id}/complete`).expect(200);
+
+    // The instructor removes the first lesson after the learner completed it.
+    await Course.updateOne({ slug: SLUG }, { $pull: { 'sections.$[].lessonIds': first!._id } });
+
+    const outline = await agent.get(`/api/v1/learn/${SLUG}`).expect(200);
+    expect(outline.body.enrollment.completedLessonIds).toEqual([second!._id.toString()]);
+    expect(outline.body.enrollment.percent).toBe(9); // 1 of 11, not a stale 17%
+    const mine = await agent.get('/api/v1/me/courses').expect(200);
+    expect(mine.body.courses[0].enrollment.percent).toBe(9);
+    const stats = await agent.get('/api/v1/me/learning-stats').expect(200);
+    expect(stats.body.stats.lessonsCompleted).toBe(1);
+  });
+
   it('does not let quizzes be completed without passing', async () => {
     const agent = await enrolledAgent();
     const quiz = (await lessonsInOrder()).find((l) => l.type === 'quiz')!;

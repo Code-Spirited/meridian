@@ -11,7 +11,7 @@ export function NotificationsPage() {
   const { data, isPending } = useNotifications();
   const mark = useMarkNotificationsRead();
   return (
-    <div className="mx-auto max-w-3xl px-5 py-10 sm:px-8 sm:py-12">
+    <div className="page-frame page-narrow">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-ink">Notifications</h1>

@@ -30,7 +30,7 @@ export function AdminOverviewPage() {
   usePageTitle('Overview');
   const { data, isPending, isError } = useAdminOverview();
   return (
-    <div className="mx-auto max-w-5xl px-5 py-10 sm:px-8 sm:py-12">
+    <div className="page-frame">
       <p className="text-sm font-semibold text-accent-text">Admin</p>
       <h1 className="mt-1 text-3xl font-bold tracking-tight text-ink">Overview</h1>
       <p className="mt-2 text-muted">Live numbers from the database.</p>

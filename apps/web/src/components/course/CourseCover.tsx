@@ -22,6 +22,7 @@ export function CourseCover({
   color,
   imageUrl,
   category,
+  centered = false,
   className,
 }: {
   slug: string;
@@ -29,9 +30,15 @@ export function CourseCover({
   imageUrl?: string | null;
   /** The category's slug: picks the subject symbol drawn on the generated cover. */
   category?: string;
+  /** Centre the symbol and size it by width: for tall frames (e.g. the "Continue" card). */
+  centered?: boolean;
   className?: string;
 }) {
-  const base = cn('relative aspect-video overflow-hidden rounded-2xl', className);
+  const base = cn(
+    'relative overflow-hidden rounded-2xl',
+    centered ? 'size-full' : 'aspect-video',
+    className,
+  );
   if (imageUrl) {
     return (
       <div className={base}>
@@ -80,8 +87,10 @@ export function CourseCover({
       {/* The subject symbol on a soft white disc. */}
       <div
         className={cn(
-          'absolute top-1/2 grid aspect-square h-[52%] -translate-y-1/2 place-items-center rounded-full bg-white/20 shadow-[0_18px_40px_-14px_rgb(0_0_0/0.35)] ring-1 ring-white/50 backdrop-blur-sm',
-          iconLeft ? 'left-[14%]' : 'right-[14%]',
+          'absolute top-1/2 grid aspect-square -translate-y-1/2 place-items-center rounded-full bg-white/20 shadow-[0_18px_40px_-14px_rgb(0_0_0/0.35)] ring-1 ring-white/50 backdrop-blur-sm',
+          centered
+            ? 'left-1/2 w-[min(56%,9rem)] -translate-x-1/2'
+            : cn('h-[52%]', iconLeft ? 'left-[14%]' : 'right-[14%]'),
         )}
       >
         <CategoryIcon name={iconForCategory(category)} className="size-1/2 text-white" />

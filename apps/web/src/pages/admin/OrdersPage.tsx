@@ -21,7 +21,7 @@ export function OrdersPage() {
   const [reason, setReason] = useState('');
 
   return (
-    <div className="mx-auto max-w-5xl px-5 py-10 sm:px-8 sm:py-12">
+    <div className="page-frame">
       <p className="text-sm font-semibold text-accent-text">Admin</p>
       <h1 className="mt-1 text-3xl font-bold tracking-tight text-ink sm:text-4xl">Orders</h1>
       <p className="mt-2 text-muted">The 200 most recent paid and refunded orders.</p>

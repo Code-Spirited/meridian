@@ -2,10 +2,8 @@ import { Link } from 'react-router';
 import { useState } from 'react';
 import { buttonStyles } from '../../components/ui/button';
 import { CourseCardSkeleton, CourseGrid } from '../../components/course/CourseCard';
-import { ContinueCard } from '../../features/learning/ContinueCard';
-import { useLearningStats, useMyCourses } from '../../features/learning/learning.api';
+import { useMyCourses } from '../../features/learning/learning.api';
 import { MyCourseCard } from '../../features/learning/MyCourseCard';
-import { StatTiles } from '../../features/learning/StatTiles';
 import { cn } from '../../lib/cn';
 import { usePageTitle } from '../../lib/usePageTitle';
 
@@ -18,10 +16,8 @@ const filters = [
 export function MyLearningPage() {
   usePageTitle('My Learning');
   const { data: courses, isPending } = useMyCourses();
-  const { data: stats } = useLearningStats();
   const [filter, setFilter] = useState<(typeof filters)[number]['key']>('all');
 
-  const inProgress = courses?.filter((c) => c.enrollment.percent < 100) ?? [];
   const visible =
     courses?.filter((c) =>
       filter === 'all'
@@ -32,13 +28,17 @@ export function MyLearningPage() {
     ) ?? [];
 
   return (
-    <div className="mx-auto max-w-6xl space-y-10 px-5 py-10 sm:px-8 sm:py-12">
+    <div className="page-frame space-y-10">
       <header>
         <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">My Learning</h1>
-        <p className="mt-2 text-muted">Your courses, your progress, and where to pick up.</p>
+        <p className="mt-2 text-muted">
+          Every course you’ve started, with your progress. Your streak and totals are on your{' '}
+          <Link to="/home" className="font-semibold text-accent-text hover:underline">
+            dashboard
+          </Link>
+          .
+        </p>
       </header>
-
-      {stats && <StatTiles stats={stats} />}
 
       {isPending ? (
         <CourseGrid>
@@ -58,7 +58,6 @@ export function MyLearningPage() {
         </div>
       ) : (
         <>
-          {inProgress[0] && <ContinueCard item={inProgress[0]} />}
           <section aria-labelledby="my-courses-title" className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <h2 id="my-courses-title" className="text-2xl font-bold tracking-tight text-ink">

@@ -12,6 +12,7 @@ import { useCategories } from '../../features/catalog/catalog.api';
 import { useCreateCourse, useStudioCourses } from '../../features/studio/studio.api';
 import { ApiRequestError } from '../../lib/api';
 import { usePageTitle } from '../../lib/usePageTitle';
+import { plural } from '../../lib/plural';
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
 
@@ -105,7 +106,7 @@ export function StudioHomePage() {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8 px-5 py-10 sm:px-8 sm:py-12">
+    <div className="page-frame space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">Studio</h1>
@@ -169,7 +170,7 @@ export function StudioHomePage() {
                     {course.title}
                   </p>
                   <p className="mt-1 text-sm text-muted">
-                    {course.category.name} · {course.lessonCount} lessons ·{' '}
+                    {course.category.name} · {plural(course.lessonCount, 'lesson')} ·{' '}
                     {formatDuration(course.totalDurationSec)}
                     {course.status === 'published' && ` · ${course.enrollmentCount} learners`}
                   </p>

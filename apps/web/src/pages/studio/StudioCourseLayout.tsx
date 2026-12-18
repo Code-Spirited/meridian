@@ -33,7 +33,7 @@ export function StudioCourseLayout() {
   ];
 
   return (
-    <div className="mx-auto max-w-5xl px-5 py-8 sm:px-8 sm:py-10">
+    <div className="page-frame">
       <Link
         to="/studio"
         className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"

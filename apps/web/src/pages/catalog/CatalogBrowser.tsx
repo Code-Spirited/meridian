@@ -290,7 +290,10 @@ export function CatalogBrowser({ fixedCategory }: { fixedCategory?: string }) {
           )}
         </div>
 
-        <div className={cn('mt-6 transition-opacity', isPlaceholderData && 'opacity-60')}>
+        <div
+          aria-busy={isPlaceholderData}
+          className={cn('mt-6 transition-opacity', isPlaceholderData && 'opacity-60')}
+        >
           {isError ? (
             <FormAlert>
               We couldn’t load courses.{' '}

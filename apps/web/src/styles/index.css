@@ -253,6 +253,31 @@
   }
 }
 
+/* The page frame for the header, hero and footer: generous side margins (4.5% of the
+   window, at least 20px) that grow on very wide screens so lines never run too long. */
+@utility container-wide {
+  width: 100%;
+  padding-inline: max(1.25rem, 4.5vw, calc((100% - 1760px) / 2));
+}
+
+/* The frame every signed-in and catalogue page sits in: one width and one left edge, so
+   nothing jumps sideways when you move between pages. Narrow pages (forms, lists) keep
+   their reading width INSIDE it, aligned to the same left edge (see page-narrow). */
+@utility page-frame {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 80rem;
+  padding: 2.5rem 1.25rem;
+  @media (width >= 40rem) {
+    padding: 3rem 2rem;
+  }
+}
+@utility page-narrow {
+  & > * {
+    max-width: 48rem;
+  }
+}
+
 /* The signature gradient as a background, and as a colour for text. */
 @utility bg-brand-gradient {
   background-image: var(--brand-gradient);
@@ -671,11 +696,13 @@
   opacity: 1;
   transform: none;
   filter: none;
+  transition-delay: 0.32s; /* rise in just after the old phrase has mostly gone */
 }
 .rotating-phrase[data-state='leaving'] {
   opacity: 0;
-  transform: translateY(-0.55em);
-  filter: blur(8px);
+  transform: translateY(-0.45em);
+  filter: blur(6px);
+  transition-duration: 0.45s;
 }
 .rotating-phrase[data-state='waiting'] {
   opacity: 0;

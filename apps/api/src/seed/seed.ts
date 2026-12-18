@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { Types } from 'mongoose';
+import { trusted, Types } from 'mongoose';
 import { PLATFORM_CURRENCY, readingTimeSec } from '@meridian/shared';
 import { hashPassword } from '../lib/password.js';
 import { Category } from '../models/category.model.js';
@@ -57,7 +57,18 @@ async function upsertCategories() {
   }
 }
 
-function lessonDocument(courseId: Types.ObjectId, lesson: SeedLesson) {
+/** The ids an existing quiz already uses, so reloading keeps questions and answers stable. */
+type PreviousQuiz = {
+  prompt: string;
+  _id: Types.ObjectId;
+  options: { _id: Types.ObjectId; text: string }[];
+}[];
+
+function lessonDocument(
+  courseId: Types.ObjectId,
+  lesson: SeedLesson,
+  previousQuiz: PreviousQuiz = [],
+) {
   if (lesson.type === 'video') {
     const { durationSec, ...youtube } = lesson.youtube!;
     return {
@@ -80,8 +91,13 @@ function lessonDocument(courseId: Types.ObjectId, lesson: SeedLesson) {
     };
   }
   const questions = (lesson.quiz?.questions ?? []).map((q) => {
-    const options = q.options.map((text) => ({ _id: new Types.ObjectId(), text }));
+    const before = previousQuiz.find((p) => p.prompt === q.prompt);
+    const options = q.options.map((text) => ({
+      _id: before?.options.find((o) => o.text === text)?._id ?? new Types.ObjectId(),
+      text,
+    }));
     return {
+      _id: before?._id ?? new Types.ObjectId(),
       prompt: q.prompt,
       kind: q.kind ?? 'single',
       options,
@@ -104,9 +120,7 @@ async function upsertCourse(seed: SeedCourse, instructorId: Types.ObjectId, publ
   if (!category) throw new Error(`Unknown category "${seed.category}" in course "${seed.slug}"`);
 
   let course = await Course.findOne({ slug: seed.slug });
-  if (course) {
-    await Lesson.deleteMany({ courseId: course._id });
-  } else {
+  if (!course) {
     course = new Course({
       slug: seed.slug,
       instructorId,
@@ -114,6 +128,13 @@ async function upsertCourse(seed: SeedCourse, instructorId: Types.ObjectId, publ
       title: seed.title,
     });
   }
+  // Existing lessons are UPDATED in place (matched by title), never deleted and recreated:
+  // learners' progress, notes, questions and "resume" links point at lesson ids, and new
+  // ids would silently orphan all of them.
+  const existing = await Lesson.find({ courseId: course._id }).select(
+    '+quiz.questions.correctOptionIds',
+  );
+  const byTitle = new Map(existing.map((l) => [l.title, l]));
 
   course.set({
     title: seed.title,
@@ -139,12 +160,29 @@ async function upsertCourse(seed: SeedCourse, instructorId: Types.ObjectId, publ
   for (const section of seed.sections) {
     const lessonIds = [];
     for (const lesson of section.lessons) {
-      const created = new Lesson(lessonDocument(course._id, lesson));
-      await created.save();
-      lessonIds.push(created._id);
+      const previous = byTitle.get(lesson.title);
+      const doc = lessonDocument(
+        course._id,
+        lesson,
+        (previous?.quiz?.questions ?? []) as unknown as PreviousQuiz,
+      );
+      if (previous && previous.type === lesson.type) {
+        previous.set(doc);
+        await previous.save();
+        lessonIds.push(previous._id);
+      } else {
+        const created = new Lesson(doc);
+        await created.save();
+        lessonIds.push(created._id);
+      }
     }
     sections.push({ title: section.title, lessonIds });
   }
+  // Lessons that are no longer part of the course are removed.
+  await Lesson.deleteMany({
+    courseId: course._id,
+    _id: trusted({ $nin: sections.flatMap((s) => s.lessonIds) }),
+  });
   course.set('sections', sections);
   await course.save();
   await recomputeCourseStats(course._id);

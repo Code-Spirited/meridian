@@ -4,7 +4,7 @@ import { CatalogBrowser } from './CatalogBrowser';
 export function ExplorePage() {
   usePageTitle('Courses');
   return (
-    <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-12">
+    <div className="page-frame">
       <header className="mb-8">
         <h1 className="text-[38px] leading-tight font-semibold tracking-[-0.02em] text-ink sm:text-5xl">
           Courses

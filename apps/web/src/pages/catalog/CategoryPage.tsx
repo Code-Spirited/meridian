@@ -15,10 +15,10 @@ export function CategoryPage() {
   if (!isPending && !category) return <NotFoundPage />;
 
   return (
-    <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-12">
+    <div className="page-frame">
       <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-1.5 text-sm text-muted">
         <Link to="/courses" className="hover:text-ink hover:underline">
-          Explore
+          Courses
         </Link>
         <ChevronRight className="size-3.5" aria-hidden />
         <span aria-current="page" className="font-medium text-ink">

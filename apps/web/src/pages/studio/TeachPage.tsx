@@ -36,14 +36,14 @@ export function TeachPage() {
   const isInstructor = user.roles.includes('instructor');
 
   return (
-    <div className="mx-auto max-w-3xl px-5 py-12 sm:px-8 sm:py-16">
-      <p className="text-sm font-semibold text-accent-text">Teach on Meridian</p>
-      <h1 className="mt-2 text-4xl font-bold tracking-tight text-balance text-ink">
-        Share what you know, calmly and clearly
+    <div className="page-frame page-narrow">
+      <p className="eyebrow text-accent-text">Teach on Meridian</p>
+      <h1 className="mt-3 text-[34px] leading-tight font-semibold tracking-[-0.02em] text-balance text-ink sm:text-[44px]">
+        Share what you know with learners everywhere
       </h1>
       <p className="mt-4 text-lg leading-relaxed text-muted">
-        Meridian courses are short, well structured and reviewed before they go live. The Studio
-        gives you everything you need to build one.
+        Turn your skills into a course people can learn from. The Studio gives you everything to
+        build one: video, articles and quizzes. Our team reviews every course before it goes live.
       </p>
 
       <ol className="mt-10 grid gap-4 sm:grid-cols-3">
