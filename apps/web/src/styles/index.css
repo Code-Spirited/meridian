@@ -221,6 +221,9 @@
 
   body {
     min-height: 100dvh;
+    /* Elements that slide in from the side must never add a sideways scrollbar.
+       "clip" (unlike "hidden") keeps the sticky top bar working. */
+    overflow-x: clip;
   }
 
   /* Page and section titles use the display serif; smaller headings stay in the sans. */
