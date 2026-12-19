@@ -34,4 +34,12 @@ describe('API foundations', () => {
     expect(res.headers['x-content-type-options']).toBe('nosniff');
     expect(res.headers['x-request-id']).toBeTruthy();
   });
+
+  it('lets payment pop-ups keep their link to the page (Razorpay bank pages stay blank otherwise)', async () => {
+    const res = await request(app).get('/api/v1/health');
+    expect(res.headers['cross-origin-opener-policy']).toBe('same-origin-allow-popups');
+    expect(res.headers['content-security-policy']).toContain(
+      "form-action 'self' https://*.razorpay.com",
+    );
+  });
 });

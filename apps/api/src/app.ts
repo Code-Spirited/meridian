@@ -43,6 +43,10 @@ export function createApp() {
   //    Everything is our own site, except Razorpay's payment window (*.razorpay.com).
   app.use(
     helmet({
+      // Payment windows (Razorpay's bank and 3-D Secure pages) open as pop-ups and must keep
+      // their link to the page that opened them. The stricter default ("same-origin") cuts
+      // that link, so the pop-up stays blank and the payment fails.
+      crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
       contentSecurityPolicy: {
         directives: {
           'default-src': ["'self'"],
@@ -61,7 +65,7 @@ export function createApp() {
           'font-src': ["'self'", 'data:'],
           'object-src': ["'none'"],
           'base-uri': ["'self'"],
-          'form-action': ["'self'"],
+          'form-action': ["'self'", 'https://*.razorpay.com'],
           'frame-ancestors': ["'self'"],
         },
       },

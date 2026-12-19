@@ -178,17 +178,19 @@ function TestModeNote() {
         charged
       </p>
       <p className="mt-1 text-muted">
-        Pay with Razorpay’s{' '}
+        Choose <span className="font-medium text-ink">Cards</span> and use any card from{' '}
         <a
           href="https://razorpay.com/docs/payments/payments/test-card-details/"
           target="_blank"
           rel="noreferrer"
           className="font-medium text-ink underline underline-offset-4"
         >
-          test cards or test UPI IDs
+          Razorpay’s test card list
           <span className="sr-only"> (opens Razorpay’s website)</span>
         </a>
-        . Real cards are refused in test mode.
+        , any future expiry date and any 3-digit CVV, then press{' '}
+        <span className="font-medium text-ink">Success</span> on the practice bank page. Real cards
+        are refused in test mode.
       </p>
     </div>
   );
