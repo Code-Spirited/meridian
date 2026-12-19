@@ -140,8 +140,16 @@ export function PublicLayout() {
         </div>
         <div className="border-t border-line">
           <div className="container-wide flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
-            <p className="font-mono text-[12px] text-muted">
-              © {new Date().getFullYear()} {APP_NAME}
+            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[12px] text-muted">
+              <span>
+                © {new Date().getFullYear()} {APP_NAME}
+              </span>
+              <Link to="/privacy" className="hover:text-ink hover:underline">
+                Privacy
+              </Link>
+              <Link to="/terms" className="hover:text-ink hover:underline">
+                Terms
+              </Link>
             </p>
             <SystemStatus />
           </div>

@@ -24,7 +24,11 @@ function page<M extends Record<string, unknown>>(load: () => Promise<M>, name: k
   return async () => ({ Component: (await load())[name] as ComponentType });
 }
 
-const publicPages: RouteObject[] = [{ index: true, element: <RootRoute /> }];
+const publicPages: RouteObject[] = [
+  { index: true, element: <RootRoute /> },
+  { path: 'privacy', lazy: page(() => import('../pages/legal/PrivacyPage'), 'PrivacyPage') },
+  { path: 'terms', lazy: page(() => import('../pages/legal/TermsPage'), 'TermsPage') },
+];
 
 /**
  * The route table (ARCHITECTURE.md §6): which address shows which page, inside which frame.

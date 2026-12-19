@@ -17,6 +17,8 @@ const PUBLIC_PAGES = [
   '/login',
   '/signup',
   '/forgot-password',
+  '/privacy',
+  '/terms',
   '/this-page-does-not-exist',
 ];
 
